@@ -1,0 +1,4 @@
+# Shell scripts run in Linux containers; a checkout on Windows must not turn their line endings into CRLF.
+*.sh text eol=lf
+# The Gradle wrapper script runs in Linux containers as well.
+backend/gradlew text eol=lf

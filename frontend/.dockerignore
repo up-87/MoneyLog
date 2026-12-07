@@ -1,0 +1,9 @@
+# Dependencies and build output from the host; the image installs and builds its own.
+node_modules/
+dist/
+# Not part of the image; a changed test should not rebuild it.
+tests/
+vitest.config.ts
+.dev/
+.vscode/
+Dockerfile*

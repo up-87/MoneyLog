@@ -1,0 +1,42 @@
+server:
+  # Resolve the client address from X-Forwarded-For when the request comes from a trusted
+  # (private-network) proxy such as the nginx frontend; the auth rate limit is keyed on it.
+  forward-headers-strategy: native
+  # Away from the usual 8080, so MoneyLog runs beside other apps on this machine; the Compose files
+  # set 8080 inside their containers.
+  port: 8082
+spring:
+  config:
+    # Local settings and secrets (database, mail server, …) live outside the image and the Compose files.
+    # Docker mounts ./config to /app/config; see config/moneylog.example.yml.
+    import: optional:file:${MONEYLOG_CONFIG_DIR:./config}/moneylog.yml
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 21MB
+  application:
+    name: MoneyLog
+  datasource:
+    # Development defaults; config/moneylog.yml overrides them.
+    url: jdbc:postgresql://localhost:5434/moneylog
+    username: moneylog
+    password: moneylog
+  flyway:
+    enabled: true
+# Defaults; override them in config/moneylog.yml.
+moneylog:
+  # The translations folder: MoneyLog lays its languages' files there, to be changed or added to;
+  # see "Translations" in the README.
+  translations:
+    path: ./data/translations
+  # Sending emails is set up by the administrator in the settings. Until it is
+  # saved there, these values count, and config/moneylog.yml may still override them.
+  mail:
+    # Off: no emails are sent, so nobody can register or reset a password. Only under the dev profile
+    # are the codes shown on screen instead, since then anyone can confirm any address.
+    enabled: false
+    from: ""
+    # The name mail programs show for the sender; empty for the address alone.
+    from-name: MoneyLog noreply
+    # The frontend's address, for the confirmation link in emails.
+    link-base-url: http://localhost:5175

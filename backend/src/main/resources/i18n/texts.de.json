@@ -1,0 +1,63 @@
+{
+  "mail.test.subject": "MoneyLog",
+  "mail.test.text": "Diese Test-E-Mail zeigt, dass MoneyLog E-Mails versenden kann.",
+
+  "mail.reason": "Begründung: {reason}",
+
+  "mail.accountDeleted.subject": "Dein MoneyLog-Konto wurde gelöscht",
+  "mail.accountDeleted.text": [
+    "Hallo {username},",
+    "",
+    "das Team von MoneyLog hat dein Konto gelöscht."
+  ],
+
+  "mail.emailConfirmation.subject": "Bestätige deine E-Mail-Adresse für MoneyLog",
+  "mail.emailConfirmation.text": [
+    "Hallo {username},",
+    "",
+    "bitte bestätige deine E-Mail-Adresse, indem du diesen Link öffnest:",
+    "{link}",
+    "",
+    "Oder gib auf der Anmeldeseite diesen Code ein: {code}",
+    "",
+    "Der Code gilt 24 Stunden. Wenn du kein Konto bei MoneyLog angelegt hast, kannst du diese E-Mail ignorieren."
+  ],
+
+  "mail.emailChange.subject": "Bestätige deine neue E-Mail-Adresse für MoneyLog",
+  "mail.emailChange.text": [
+    "Hallo {username},",
+    "",
+    "bitte bestätige deine neue E-Mail-Adresse, indem du diesen Link öffnest:",
+    "{link}",
+    "",
+    "Oder gib in den Einstellungen diesen Code ein: {code}",
+    "",
+    "Der Code gilt 24 Stunden. Bis dahin bleibt deine bisherige Adresse gültig. Wenn du die Adresse nicht ändern wolltest, kannst du diese E-Mail ignorieren."
+  ],
+
+  "mail.passwordReset.subject": "Neues Passwort für MoneyLog",
+  "mail.passwordReset.text": [
+    "Hallo {username},",
+    "",
+    "du kannst dir ein neues Passwort vergeben, indem du diesen Link öffnest:",
+    "{link}",
+    "",
+    "Oder gib auf der Anmeldeseite unter „Passwort vergessen?“ diesen Code ein: {code}",
+    "",
+    "Der Code gilt eine Stunde. Wenn du kein neues Passwort angefordert hast, kannst du diese E-Mail ignorieren; dein bisheriges Passwort bleibt gültig."
+  ],
+
+  "mail.termsChanged.subject": "Neue Nutzungsbedingungen für MoneyLog",
+  "mail.termsChanged.mustAccept": [
+    "Hallo {username},",
+    "",
+    "MoneyLog hat neue Nutzungsbedingungen, die ab dem {date} gelten. Bitte lies sie; ab diesem Tag bittet dich MoneyLog, sie zu akzeptieren, bevor du weitermachst:",
+    "{link}"
+  ],
+  "mail.termsChanged.applies": [
+    "Hallo {username},",
+    "",
+    "MoneyLog hat neue Nutzungsbedingungen, die ab dem {date} gelten. Du musst nichts tun; du kannst sie hier lesen:",
+    "{link}"
+  ]
+}

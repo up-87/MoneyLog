@@ -1,0 +1,67 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: moneylog-postgres
+    # Database name, user and password; see config/postgres.example.env.
+    env_file: ./config/postgres.env
+    # For this machine only: the development credentials are no secret.
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - moneylog-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      # The pages' texts and flags, which the backend brings as well; see its build.gradle.kts.
+      additional_contexts:
+        languages: ./frontend/src/i18n
+      # The token that reads LogLib from GitHub Packages, as for the frontend.
+      secrets:
+        - loglib-token
+    container_name: moneylog-backend
+    ports:
+      - "127.0.0.1:8082:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      SERVER_PORT: 8080
+    volumes:
+      - moneylog-backend-data:/app/data
+      # Database connection, mail server and other settings; see config/moneylog.example.yml.
+      - ./config:/app/config:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      secrets:
+        - loglib-token
+    container_name: moneylog-frontend
+    ports:
+      # For this machine only: the development backend shows confirmation codes on screen, so anyone
+      # who reached it could take over any account.
+      - "127.0.0.1:5175:5175"
+    volumes:
+      - ./frontend:/app
+      - moneylog-frontend-node-modules:/app/node_modules
+    environment:
+      CHOKIDAR_USEPOLLING: "true"
+      VITE_API_PROXY_TARGET: http://backend:8080
+    depends_on:
+      - backend
+
+volumes:
+  moneylog-postgres-data:
+  moneylog-frontend-node-modules:
+  moneylog-backend-data:
+
+secrets:
+  loglib-token:
+    environment: NODE_AUTH_TOKEN

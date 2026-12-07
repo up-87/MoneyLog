@@ -1,0 +1,105 @@
+/* Good vibes: the hidden theme, found by changing the theme three times on the legal notice
+   (ThemeSwitcher.vue). Everything the flat look leaves out: violet gradients, glass, glow, soft
+   corners and sparkles, until MoneyLog looks like an app a prompt made in one go. */
+html[data-theme='good-vibes'] {
+  --background: #faf5ff;
+  --foreground: #1e1b4b;
+  --card: rgb(255 255 255 / .62);
+  --card-foreground: #1e1b4b;
+  --primary: #7c3aed;
+  --primary-foreground: #ffffff;
+  --secondary: #ede9fe;
+  --secondary-foreground: #4c1d95;
+  --muted: #f3f0ff;
+  --muted-foreground: #6b7280;
+  --accent: #ede9fe;
+  --accent-foreground: #6d28d9;
+  --destructive: #e11d48;
+  --warning: #fffbeb;
+  --warning-border: #fde68a;
+  --warning-foreground: #78350f;
+  --border: #e9d5ff;
+  --input: #c4b5fd;
+  --ring: #a855f7;
+  --hard-shadow: #7c3aed;
+  --radius: 1rem;
+  --vibe-gradient: linear-gradient(135deg, #6366f1, #a855f7 50%, #ec4899);
+  --shadow-flat: 0 4px 24px -8px rgb(124 58 237 / .25);
+  --shadow-raised: 0 12px 40px -12px rgb(168 85 247 / .55);
+  --shadow-raised-more: 0 20px 60px -15px rgb(124 58 237 / .45), 0 0 0 1px rgb(255 255 255 / .5) inset;
+  --shadow-raised-most: 0 30px 80px -20px rgb(236 72 153 / .45), 0 0 0 1px rgb(255 255 255 / .5) inset;
+}
+
+/* A mesh of blurred blobs behind everything, as every landing page has. */
+html[data-theme='good-vibes'] body {
+  background:
+    radial-gradient(at 0% 0%, rgb(196 181 253 / .7) 0, transparent 45%),
+    radial-gradient(at 100% 0%, rgb(165 180 252 / .6) 0, transparent 40%),
+    radial-gradient(at 100% 100%, rgb(249 168 212 / .6) 0, transparent 45%),
+    radial-gradient(at 0% 100%, rgb(103 232 249 / .35) 0, transparent 40%),
+    var(--background);
+  background-attachment: fixed;
+}
+html[data-theme='good-vibes'] .app-shell { background: transparent; }
+html[data-theme='good-vibes'] ::selection { background: #e879f9; color: #ffffff; }
+
+/* Nothing stays square. */
+html[data-theme='good-vibes'] .rounded-none { border-radius: var(--radius); }
+
+/* Glass: every card lets the blobs shine through. Without a blur of its own: a backdrop filter
+   would hold the overlays opened inside a card (the import, dialogs) within it. */
+html[data-theme='good-vibes'] :is(.bg-card, [class*='bg-card/']) {
+  border-color: rgb(255 255 255 / .7);
+}
+
+/* Primary buttons in a gradient that never stops moving, with a glow underneath. */
+html[data-theme='good-vibes'] .bg-primary {
+  background-image: var(--vibe-gradient);
+  background-size: 200% 200%;
+  animation: good-vibes-shimmer 6s ease infinite;
+  box-shadow: 0 8px 30px -8px rgb(168 85 247 / .7);
+}
+@keyframes good-vibes-shimmer {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+html[data-theme='good-vibes'] :is(button, a, summary) { transition: all .2s ease; }
+html[data-theme='good-vibes'] :is(button, summary):hover:not(:disabled) { transform: translateY(-1px) scale(1.02); }
+
+/* Headings in gradient text, the large ones with a sparkle. The fill turns transparent rather than
+   the colour, so icons inside keep theirs. */
+html[data-theme='good-vibes'] :is(h1, h2) {
+  background-image: var(--vibe-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+html[data-theme='good-vibes'] h1::after { content: ' ✨'; -webkit-text-fill-color: initial; }
+/* A button or link in a heading (an accordion's) paints its hover over the heading's gradient,
+   which would leave its letters showing nothing but that: it keeps its colour instead. */
+html[data-theme='good-vibes'] :is(h1, h2) :is(button, a) { -webkit-text-fill-color: currentColor; }
+
+/* Credit where it is due. */
+html[data-theme='good-vibes'] body::after {
+  content: '✨ Built with AI';
+  position: fixed;
+  left: 1rem;
+  bottom: calc(var(--mobile-navigation-height) + 1rem);
+  z-index: 50;
+  padding: .35rem .8rem;
+  border-radius: 999px;
+  background: var(--vibe-gradient);
+  color: #ffffff;
+  font-size: .75rem;
+  font-weight: 700;
+  box-shadow: 0 8px 30px -8px rgb(168 85 247 / .8);
+  pointer-events: none;
+}
+
+html[data-theme='good-vibes'] ::-webkit-scrollbar { width: 10px; }
+html[data-theme='good-vibes'] ::-webkit-scrollbar-thumb { background: var(--vibe-gradient); border-radius: 999px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme='good-vibes'] .bg-primary { animation: none; }
+  html[data-theme='good-vibes'] :is(button, summary):hover:not(:disabled) { transform: none; }
+}

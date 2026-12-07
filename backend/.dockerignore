@@ -1,0 +1,9 @@
+# Build output and IDE files from the host; the image builds its own.
+build/
+.gradle/
+.idea/
+*.iml
+.kotlin/
+# Not part of the image; a changed test should not rebuild it.
+src/test/
+Dockerfile

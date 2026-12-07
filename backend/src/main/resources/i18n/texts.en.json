@@ -1,0 +1,63 @@
+{
+  "mail.test.subject": "MoneyLog",
+  "mail.test.text": "This test email shows that MoneyLog can send emails.",
+
+  "mail.reason": "Reason: {reason}",
+
+  "mail.accountDeleted.subject": "Your MoneyLog account was deleted",
+  "mail.accountDeleted.text": [
+    "Hello {username},",
+    "",
+    "the MoneyLog team deleted your account."
+  ],
+
+  "mail.emailConfirmation.subject": "Confirm your email address for MoneyLog",
+  "mail.emailConfirmation.text": [
+    "Hello {username},",
+    "",
+    "please confirm your email address by opening this link:",
+    "{link}",
+    "",
+    "Or enter this code on the sign-in page: {code}",
+    "",
+    "The code is valid for 24 hours. If you did not create a MoneyLog account, you can ignore this email."
+  ],
+
+  "mail.emailChange.subject": "Confirm your new email address for MoneyLog",
+  "mail.emailChange.text": [
+    "Hello {username},",
+    "",
+    "please confirm your new email address by opening this link:",
+    "{link}",
+    "",
+    "Or enter this code in the settings: {code}",
+    "",
+    "The code is valid for 24 hours; until then your previous address stays. If you did not want to change it, you can ignore this email."
+  ],
+
+  "mail.passwordReset.subject": "A new password for MoneyLog",
+  "mail.passwordReset.text": [
+    "Hello {username},",
+    "",
+    "you can choose a new password by opening this link:",
+    "{link}",
+    "",
+    "Or enter this code on the sign-in page under “Forgot your password?”: {code}",
+    "",
+    "The code is valid for one hour. If you did not ask for a new password, you can ignore this email; your current password stays valid."
+  ],
+
+  "mail.termsChanged.subject": "New terms of service for MoneyLog",
+  "mail.termsChanged.mustAccept": [
+    "Hello {username},",
+    "",
+    "MoneyLog has new terms of service, which apply from {date}. Please read them; from that day on, MoneyLog asks you to accept them before you go on:",
+    "{link}"
+  ],
+  "mail.termsChanged.applies": [
+    "Hello {username},",
+    "",
+    "MoneyLog has new terms of service, which apply from {date}. You need not do anything; you can read them here:",
+    "{link}"
+  ]
+}

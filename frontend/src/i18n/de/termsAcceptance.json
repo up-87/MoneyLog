@@ -1,0 +1,16 @@
+{
+  "title": "Bitte stimme den Nutzungsbedingungen zu",
+  "required": "Es gelten die Nutzungsbedingungen vom {date}. Um MoneyLog weiter zu nutzen, lies sie und stimme ihnen zu.",
+  "otherwise": "Wenn du ihnen nicht zustimmst, kannst du deine Daten herunterladen, dein Konto löschen oder dich abmelden.",
+  "loadFailed": "Die Nutzungsbedingungen konnten nicht geladen werden. Du kannst sie auf ihrer Seite lesen.",
+  "readOnPage": "Seite der Nutzungsbedingungen öffnen",
+  "accept": "Zustimmen",
+  "signOut": "Abmelden",
+  "download": "Meine Daten herunterladen",
+  "deleteAccount": "Konto löschen",
+  "noticeUpcoming": "Neue Nutzungsbedingungen ab {date}.",
+  "noticeInForce": "Es gelten die Nutzungsbedingungen vom {date}.",
+  "acceptNow": "Jetzt annehmen",
+  "read": "Lesen",
+  "dismiss": "Schließen"
+}

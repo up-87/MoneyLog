@@ -1,0 +1,14 @@
+# Joins the backend to the network "logapps", where the other Log apps of the same operator reach
+# it on its internal port; see "Federation" in the README. Start with
+#   docker network create logapps   (once)
+#   docker compose -f docker-compose.prod.yml -f docker-compose.peer.yml up -d
+services:
+  backend:
+    networks:
+      default:
+      logapps:
+        aliases: [moneylog-backend]
+
+networks:
+  logapps:
+    external: true

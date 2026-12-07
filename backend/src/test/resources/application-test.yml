@@ -1,0 +1,24 @@
+spring:
+  datasource:
+    # Testcontainers starts the PostgreSQL image of docker-compose.yml once per test run; every
+    # Spring context with this URL shares that container (TC_DAEMON keeps it up between them),
+    # and its data lives in memory.
+    url: jdbc:tc:postgresql:17:///moneylog?TC_DAEMON=true&TC_TMPFS=/var/lib/postgresql/data:rw
+    driver-class-name: org.testcontainers.jdbc.ContainerDatabaseDriver
+    # Every cached context keeps a pool of its own; small ones keep them all within what PostgreSQL allows.
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 1
+  flyway:
+    enabled: true
+moneylog:
+  # Tests start with MoneyLog set up; the setup itself is tested on its own.
+  setup:
+    admin-password: administrator-password
+    admin-email: admin@example.test
+  secrets:
+    key: dGVzdC1rZXktZm9yLXRoZS1zZXR0aW5ncy1zZWNyZXQ=
+  jwt:
+    key-path: ./build/test-data/jwt-keypair.properties
+  translations:
+    path: ./build/test-data/translations

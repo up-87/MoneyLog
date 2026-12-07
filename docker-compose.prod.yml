@@ -1,0 +1,107 @@
+# Container logs (errors only: nginx keeps no access log) are capped and overwritten, as the
+# privacy policy says.
+x-logging: &logging
+  driver: local
+  options:
+    max-size: "5m"
+    max-file: "2"
+
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    logging: *logging
+    # Database name, user and password; see config/postgres.example.env.
+    env_file: ./config/postgres.env
+    volumes:
+      - moneylog-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      # The pages' texts and flags, which the backend brings as well; see its build.gradle.kts.
+      additional_contexts:
+        languages: ./frontend/src/i18n
+      # The token that reads LogLib from GitHub Packages, as for the frontend.
+      secrets:
+        - loglib-token
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SERVER_PORT: 8080
+    volumes:
+      - moneylog-backend-data:/app/data
+      # Database connection, mail server and other settings; see config/moneylog.example.yml.
+      - ./config:/app/config:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      # The application answers once the database is migrated and the web server is up. The image has
+      # no curl, so bash asks for the page that tells whether the setup is done.
+      test:
+        - CMD
+        - bash
+        - -c
+        - "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /public/setup HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && head -n 1 <&3 | grep -q ' 200 '"
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 90s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.prod
+      secrets:
+        - loglib-token
+    restart: unless-stopped
+    logging: *logging
+    ports:
+      - "${MONEYLOG_HTTP_PORT:-8080}:8080"
+    environment:
+      # The proxies in front, e.g. the one that ends TLS, whose X-Forwarded-For and X-Forwarded-Proto
+      # are believed: addresses or networks, separated by commas. Empty, nobody's are, and each client
+      # is the address that connected; see "Production deployment" in the README.
+      MONEYLOG_TRUSTED_PROXIES: ${MONEYLOG_TRUSTED_PROXIES:-}
+    depends_on:
+      # Without the backend every request would end in a 502, e.g. while a new version starts.
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/index.html"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  # Saves the database on a schedule into the backups volume; see "Backups" in the README.
+  backup:
+    image: postgres:17
+    restart: unless-stopped
+    logging: *logging
+    entrypoint: ["/bin/bash", "/backup.sh"]
+    env_file: ./config/postgres.env
+    environment:
+      BACKUP_INTERVAL_HOURS: ${BACKUP_INTERVAL_HOURS:-24}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+    volumes:
+      - ./backup/backup.sh:/backup.sh:ro
+      - moneylog-backups:/backups
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  moneylog-postgres-data:
+  moneylog-backend-data:
+  moneylog-backups:
+
+secrets:
+  loglib-token:
+    environment: NODE_AUTH_TOKEN

@@ -1,0 +1,212 @@
+@import "tailwindcss";
+/* The classes of the shared LogLib components, which Tailwind would not see in node_modules. */
+@import "@up-87/loglib/tailwind.css";
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* Flat and sharp: no rounded corners, no soft shadows. Charcoal and a pale blue with a deep ink blue
+   that turns clear and bright in the dark. Warnings are a muted olive beside it, not the yellow-red
+   of stock amber. */
+:root {
+  --background: #e4ecf7;
+  --foreground: #252626;
+  --card: #ffffff;
+  --card-foreground: #252626;
+  --primary: #2a5bab;
+  --primary-foreground: #ffffff;
+  --secondary: #d7e2f0;
+  --secondary-foreground: #252626;
+  --muted: #dfe7f2;
+  --muted-foreground: #616871;
+  --accent: #e4ecf7;
+  --accent-foreground: #2a5bab;
+  --destructive: #c62f28;
+  --warning: #eff0cc;
+  --warning-border: #bcbf69;
+  --warning-foreground: #54570f;
+  --border: #bac8db;
+  --input: #89909a;
+  --ring: #4f86d8;
+  --hard-shadow: #252626;
+  /* The chart palette, one slot a category (lib/money.ts): fixed order, validated for colour vision
+     deficiencies on light and on dark surfaces; gray is for what is folded together. */
+  --chart-blue: #2a78d6;
+  --chart-orange: #eb6834;
+  --chart-aqua: #1baf7a;
+  --chart-yellow: #eda100;
+  --chart-magenta: #e87ba4;
+  --chart-green: #008300;
+  --chart-violet: #6250d6;
+  --chart-red: #e34948;
+  --chart-gray: #9a9a96;
+  --radius: 0px;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--foreground);
+  background: var(--background);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+html[data-theme='dark'] {
+  --background: #1c1d1d;
+  --foreground: #ffffff;
+  --card: #252626;
+  --card-foreground: #ffffff;
+  --primary: #60a5fa;
+  --primary-foreground: #1c1d1d;
+  --secondary: #444545;
+  --secondary-foreground: #ffffff;
+  --muted: #303131;
+  --muted-foreground: #b3aaa7;
+  --accent: #242d3a;
+  --accent-foreground: #60a5fa;
+  --destructive: #ff635a;
+  --warning: #31321b;
+  --warning-border: #6c6e35;
+  --warning-foreground: #edefb3;
+  --border: #444545;
+  --input: #5c5d5d;
+  --ring: #60a5fa;
+  --hard-shadow: #000000;
+  --chart-blue: #3987e5;
+  --chart-orange: #d95926;
+  --chart-aqua: #199e70;
+  --chart-yellow: #c98500;
+  --chart-magenta: #d55181;
+  --chart-green: #008300;
+  --chart-violet: #9085e9;
+  --chart-red: #e66767;
+  --chart-gray: #6f6f6b;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-warning: var(--warning);
+  --color-warning-border: var(--warning-border);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) * .75);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) * 1.25);
+  --radius-xl: calc(var(--radius) * 1.75);
+  --radius-xs: var(--radius);
+  --radius-2xl: var(--radius);
+  --radius-3xl: var(--radius);
+  --radius-4xl: var(--radius);
+  --shadow-2xs: var(--shadow-flat);
+  --shadow-xs: var(--shadow-flat);
+  --shadow-sm: var(--shadow-flat);
+  --shadow-md: var(--shadow-flat);
+  --shadow-lg: var(--shadow-raised);
+  --shadow-xl: var(--shadow-raised-more);
+  --shadow-2xl: var(--shadow-raised-most);
+}
+
+/* Flat surfaces cast no soft shadows; raised ones (hover, pop-overs, dialogs) a hard offset block. */
+:root {
+  --shadow-flat: none;
+  --shadow-raised: 4px 4px 0 var(--primary);
+  --shadow-raised-more: 6px 6px 0 var(--hard-shadow);
+  --shadow-raised-most: 8px 8px 0 var(--hard-shadow);
+}
+
+/* From here on the header holds the main navigation, narrower the bar at the bottom of the screen
+   does: with every section and in German, the header needs about 830px. */
+@theme {
+  --breakpoint-nav: 54rem;
+}
+
+@layer base {
+  * { @apply border-border; }
+  body { @apply m-0 bg-background text-foreground; }
+  h1, h2, h3 { letter-spacing: -.025em; }
+  /* A single very long word (a URL-like title, a German compound) breaks instead of widening the page. */
+  body { overflow-wrap: break-word; }
+  h1, h2, h3, h4 { overflow-wrap: anywhere; hyphens: auto; }
+  button:not(:disabled), [role='button']:not(:disabled) { cursor: pointer; }
+}
+
+/* Drop-downs draw their own arrow, set in from the edge like the text: the browser's own sits flush
+   right. Outside the layers, so it wins over the padding utilities on each select. */
+select:not([multiple]) {
+  appearance: none;
+  padding-right: 2.25rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 1rem;
+}
+
+html, body, #app { min-height: 100%; }
+/* Jumps the browser makes itself, e.g. to a field that fails validation, also stop below the
+   sticky header; the router does the same for links to a section (router.ts). */
+html { scroll-padding-top: calc(var(--header-height) + 1rem); }
+/* While a popup is open the page behind it stays put; only the popup scrolls. Every popup marks
+   itself aria-modal. The scrollbar keeps its room, so the page does not shift sideways. */
+html:has([aria-modal='true']) { overflow: hidden; scrollbar-gutter: stable; }
+/* The sticky header. Sections that are jumped to stop below it (scroll-mt-header). */
+:root { --header-height: 4rem; }
+@utility scroll-mt-header { scroll-margin-top: calc(var(--header-height) + 1rem); }
+body { min-width: 320px; }
+/* The page reaches under a phone's notch and home indicator (viewport-fit=cover); the content keeps
+   clear of the notch in landscape. */
+body { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
+
+/* The height of the bottom navigation below the nav breakpoint (MobileNavigation.vue): pages keep
+   this much room at their bottom, and notices rise above it. */
+:root { --mobile-navigation-height: 0px; }
+@media (width < 54rem) {
+  :root[data-mobile-navigation] { --mobile-navigation-height: calc(4rem + env(safe-area-inset-bottom)); }
+}
+
+/* Accordion panels slide open and closed; reka-ui provides the measured height. */
+.accordion-content[data-state='open'] { animation: accordion-down .2s ease-out; }
+.accordion-content[data-state='closed'] { animation: accordion-up .2s ease-out; }
+@keyframes accordion-down { from { height: 0; } to { height: var(--reka-accordion-content-height); } }
+@keyframes accordion-up { from { height: var(--reka-accordion-content-height); } to { height: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .accordion-content[data-state] { animation: none; }
+}
+
+/* A card's own colour, from its name, as on MediaLog's cards: a pale tint, a deep one in the dark. */
+.card-tone { background: hsl(var(--card-hue) 32% 91%); }
+html[data-theme='dark'] .card-tone { background: hsl(var(--card-hue) 20% 14%); }
+
+/* The logo's hover, as on pieper.it: a block of the text colour wipes in from the left behind it and
+   the letters, the accent included, turn to the background colour. */
+.brand-logo {
+  position: relative;
+  z-index: 0;
+  padding: 2px 8px;
+  /* The padding takes no extra room; the right margin is left to the layout, e.g. mr-auto in the header. */
+  margin-block: -2px;
+  margin-inline-start: -8px;
+  transition: color .3s ease-in-out;
+}
+.brand-logo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--foreground);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .4s cubic-bezier(.77, 0, .175, 1);
+}
+.brand-logo:hover::before, .brand-logo:focus-visible::before { transform: scaleX(1); }
+.brand-logo:hover, .brand-logo:hover span, .brand-logo:focus-visible, .brand-logo:focus-visible span { color: var(--background); }
+.brand-logo span { transition: color .3s ease-in-out; }

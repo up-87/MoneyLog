@@ -1,0 +1,24 @@
+# syntax=docker/dockerfile:1
+FROM node:24-slim AS build
+WORKDIR /app
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+# Downloaded packages stay in a cache between image builds, also when package.json changes.
+RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
+    --mount=type=secret,id=loglib-token,required=true \
+    trap 'rm -f /tmp/loglib.npmrc' EXIT; \
+    printf '//npm.pkg.github.com/:_authToken=%s\n' "$(tr -d '\r' < /run/secrets/loglib-token)" > /tmp/loglib.npmrc; \
+    NPM_CONFIG_USERCONFIG=/tmp/loglib.npmrc corepack pnpm install --frozen-lockfile
+COPY . .
+# Only the app's own code is checked here; the tests stay out of the image and run in CI.
+RUN corepack pnpm exec vue-tsc -p tsconfig.app.json && corepack pnpm exec vite build
+
+FROM nginxinc/nginx-unprivileged:1.29-alpine
+COPY nginx/default.conf /etc/nginx/conf.d/default.conf
+COPY nginx/backend.conf /etc/nginx/moneylog-backend.conf
+# Run at every start, before nginx: writes the trusted proxies into /etc/nginx/moneylog.
+COPY --chmod=755 nginx/trusted-proxies.sh /docker-entrypoint.d/40-moneylog-trusted-proxies.sh
+USER root
+RUN mkdir -p /etc/nginx/moneylog && chown 101:101 /etc/nginx/moneylog
+USER 101
+COPY --from=build /app/dist /usr/share/nginx/html
+EXPOSE 8080

@@ -1,0 +1,16 @@
+{
+  "title": "Please accept the terms of service",
+  "required": "The terms of service of {date} apply. To go on using MoneyLog, read and accept them.",
+  "otherwise": "If you do not accept them, you can download your data, delete your account or sign out.",
+  "loadFailed": "The terms could not be loaded. You can read them on the terms page.",
+  "readOnPage": "Open the terms page",
+  "accept": "Accept",
+  "signOut": "Sign out",
+  "download": "Download my data",
+  "deleteAccount": "Delete account",
+  "noticeUpcoming": "New terms from {date}.",
+  "noticeInForce": "The terms of {date} apply.",
+  "acceptNow": "Accept now",
+  "read": "Read them",
+  "dismiss": "Dismiss"
+}

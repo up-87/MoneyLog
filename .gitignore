@@ -1,0 +1,30 @@
+# Backend
+backend/.gradle
+backend/build/
+backend/out/
+backend/bin/
+backend/data/
+backend/.kotlin
+backend/*.iml
+backend/*.iws
+backend/*.ipr
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vscode/
+frontend/*.local
+
+# Runtime data (JWT signing key) - never commit
+/data/
+
+# General
+.idea/
+.DS_Store
+
+# Specific
+testdata/
+
+# Local configuration with secrets; the *.example.* files are the templates
+/config/*
+!/config/*.example.*

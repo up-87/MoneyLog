@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <title>MoneyLog</title>
+  <!-- The logo's initials in its dark style: MONEY in blue, LOG in white. -->
+  <rect width="64" height="64" fill="#1c1d1d"/>
+  <path d="M6 49V15h7l6 13 6-13h7v34h-7V30l-6 12-6-12v19Z" fill="#60a5fa"/>
+  <path d="M39 15h7v27h11v7H39Z" fill="#ffffff"/>
+</svg>
