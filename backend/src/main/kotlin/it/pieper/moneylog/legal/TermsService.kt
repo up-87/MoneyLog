@@ -11,6 +11,7 @@ import it.pieper.moneylog.languages
 import it.pieper.moneylog.notifications.NotificationService
 import it.pieper.loglib.federation.PeerTerms
 import it.pieper.loglib.federation.PeerTermsOutbox
+import it.pieper.loglib.federation.normalizedText
 import it.pieper.moneylog.translations.TranslationFiles
 import it.pieper.moneylog.translations.TranslationService
 import org.jooq.DSLContext
@@ -101,7 +102,7 @@ class TermsService(
         val date = LocalDate.parse(version.version)
         if (dsl.fetchExists(TERMS_VERSIONS, TERMS_VERSIONS.VERSION.eq(version.version))) {
             val here = asPeerVersion(date).texts
-            return if (version.texts.all { (language, text) -> here[language] == null || here[language] == text }) ALREADY_THERE else PeerTerms.TERMS_DIFFER
+            return if (version.texts.all { (language, text) -> here[language] == null || normalizedText(here.getValue(language)) == normalizedText(text) }) ALREADY_THERE else PeerTerms.TERMS_DIFFER
         }
         dsl.insertInto(TERMS_VERSIONS)
             .set(TERMS_VERSIONS.VERSION, version.version)
@@ -359,7 +360,7 @@ class TermsService(
         dsl.insertInto(TERMS_TEXTS)
             .set(TERMS_TEXTS.VERSION, version.toString())
             .set(TERMS_TEXTS.LANGUAGE, language)
-            .set(TERMS_TEXTS.TEXT, text)
+            .set(TERMS_TEXTS.TEXT, normalizedText(text))
             .execute()
     }
 

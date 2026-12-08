@@ -86,6 +86,7 @@
   "Only the texts of {0} are edited here.": "Hier werden nur die Texte von {0} bearbeitet.",
   "English messages are the keys of the others.": "Englische Meldungen sind die Schlüssel der anderen.",
   "A translation file is named like i18n/texts.de.json.": "Eine Übersetzungsdatei heißt etwa i18n/texts.de.json.",
+  "The legal notice is the same in every Log app and changes in LogLib only.": "Das Impressum ist in allen Log-Apps dasselbe und wird nur in LogLib geändert.",
   "There is no translation file {0}.": "Es gibt keine Übersetzungsdatei {0}.",
   "Not found.": "Nicht gefunden.",
   "A new version of the terms cannot come into force in the past.": "Eine neue Fassung der Nutzungsbedingungen kann nicht in der Vergangenheit in Kraft treten.",

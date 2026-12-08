@@ -9,7 +9,7 @@ import type { PageValues } from '../lib/pageMarkdown'
 export type LegalNotice = { operatorName: string; address: string; contactEmail: string; hostingProvider: string; mailProvider: string }
 
 /**
- * Legal notice and privacy policy, from the reader's language's `legal.md`, or the English one;
+ * Legal notice and privacy policy of all Log apps, LogLib's `legal.md` in the reader's language, or the English one;
  * the German version prevails. Who runs MoneyLog, where and with whom comes from the
  * administrator's settings.
  */

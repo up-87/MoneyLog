@@ -61,7 +61,9 @@ describe('RegisterDialog', () => {
     const wrapper = mount(RegisterDialog, { global: { plugins: [i18n] } })
     await flushPromises()
     expect(wrapper.get('[data-federation-note]').text()).toContain('Your account is made in MediaLog and PlaceLog as well')
-    expect(wrapper.findAll('[data-peer-privacy-link]').map(link => link.attributes('href'))).toEqual(members.map(member => member.privacyUrl))
+    // One privacy policy covers every app.
+    expect(wrapper.findAll('[data-privacy-link]').map(link => link.attributes('href'))).toEqual(['/impressum#datenschutz'])
+    expect(wrapper.find('[data-peer-privacy-link]').exists()).toBe(false)
     expect(wrapper.findAll('[data-peer-terms-link]').map(link => link.attributes('href'))).toEqual(members.map(member => member.termsUrl))
     expect(wrapper.get<HTMLInputElement>('[data-accept-peer-terms]').element.required).toBe(true)
 

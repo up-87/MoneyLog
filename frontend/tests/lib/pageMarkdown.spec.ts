@@ -68,7 +68,7 @@ describe('pageMarkdown', () => {
   })
 
   it('reads a known logo line and the table of contents', () => {
-    // MoneyLog brings no logo yet; one added to LOGOS is read like this one.
+    // One added to LOGOS is read like this one.
     LOGOS.acme = { src: '/acme.svg', alt: 'Acme' }
     const blocks = parsePage('[toc]\n\n## One {#one}\n\n![acme] Thanks')
     expect(blocks[0]).toEqual({ kind: 'toc' })
@@ -76,5 +76,9 @@ describe('pageMarkdown', () => {
     expect(tableOfContents(blocks)).toEqual([{ anchor: 'one', text: 'One' }])
     expect(pageNeeds('![acme] {operatorName}')).toEqual({ anchors: [], values: ['operatorName'] })
     delete LOGOS.acme
+  })
+
+  it("shows TMDB's logo, which the privacy policy all Log apps share names", () => {
+    expect(parsePage('![tmdb] Thanks')[0]).toEqual({ kind: 'logo', name: 'tmdb', inline: [{ kind: 'text', text: 'Thanks' }] })
   })
 })

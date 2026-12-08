@@ -1,4 +1,4 @@
-import { loadPage } from '@/lib/pageTexts'
+import { bundledPage, EDITABLE_PAGES, loadPage } from '@/lib/pageTexts'
 
 describe('loadPage', () => {
   afterEach(() => vi.unstubAllGlobals())
@@ -23,5 +23,19 @@ describe('loadPage', () => {
 
     expect(page.source.startsWith('# Terms of Service')).toBe(true)
     expect(page.locale).toBe('en')
+  })
+})
+
+describe('the pages every Log app shares', () => {
+  it('brings the legal notice and the terms from LogLib, the same in every app', async () => {
+    const legal = await bundledPage('legal', 'de')
+    expect(legal).toContain('{#datenschutz}')
+    for (const app of ['MediaLog', 'MoneyLog', 'MoneyLog']) expect(legal).toContain(app)
+    expect(await bundledPage('terms', 'en')).toMatch(/^# Terms of Service/)
+    expect(await bundledPage('legal', 'fr')).toBeUndefined()
+  })
+
+  it('offers only the pages of its own to edit', () => {
+    expect(EDITABLE_PAGES).toEqual(['help', 'terms'])
   })
 })

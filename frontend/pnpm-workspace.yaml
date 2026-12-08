@@ -7,4 +7,4 @@ allowBuilds:
   tesseract.js: false
 
 minimumReleaseAgeExclude:
-  - '@up-87/loglib@0.4.0'
+  - '@up-87/loglib@0.6.0'

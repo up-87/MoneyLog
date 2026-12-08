@@ -15,7 +15,7 @@
     "@tailwindcss/vite": "^4.3.3",
     "@tesseract.js-data/deu": "1.0.0",
     "@tesseract.js-data/eng": "1.0.0",
-    "@up-87/loglib": "0.4.0",
+    "@up-87/loglib": "0.6.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "reka-ui": "^2.10.1",

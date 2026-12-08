@@ -6,8 +6,8 @@ import { createI18n } from 'vue-i18n'
  * `translationAdmin.json` with the translation administration's texts, `money.json` with those of the
  * timeline, the overview, the categories and the payees, and `termsAcceptance.json`
  * with those of accepting the terms, which only the pages on them load (see [loadTexts]), `flag.svg` for the
- * language menu, and optionally its pages `help.md`, `legal.md` and `terms.md`, which a page loads
- * for the reader's language only (see `lib/pageTexts.ts`); where one of those is missing, the English
+ * language menu, and optionally its `help.md`, which a page loads
+ * for the reader's language only, as it does LogLib's legal notice and terms (see `lib/pageTexts.ts`); where one of those is missing, the English
  * one is shown. The server keeps the same texts in its
  * translations folder, where they are changed and where further languages are added: a page takes
  * its texts from there, with these as a stand-in while the server cannot be reached. A text a

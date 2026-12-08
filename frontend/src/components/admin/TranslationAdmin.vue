@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useAuth } from '../../composables/useAuth'
 import { useNotice } from '../../composables/useNotice'
 import { readResponse } from '../../lib/httpResponse'
-import { PAGE_NAMES, type PageName } from '../../lib/pageTexts'
+import { EDITABLE_PAGES, type PageName } from '../../lib/pageTexts'
 import { hasLocale, loadLanguages, ownName, reloadLocale } from '../../i18n'
 import ConfirmDialog from '../common/ConfirmDialog.vue'
 import OverlayDialog from '../common/OverlayDialog.vue'
@@ -323,7 +323,7 @@ onMounted(() => run(async () => {
               <option v-for="kind in editable" :key="kind" :value="kind">{{ t(`translationAdmin.fileKind.${kind}`) }}</option>
             </optgroup>
             <optgroup :label="t('translationAdmin.pages')">
-              <option v-for="name in PAGE_NAMES" :key="name" :value="`page:${name}`">{{ t(`translationAdmin.page.${name}`) }}</option>
+              <option v-for="name in EDITABLE_PAGES" :key="name" :value="`page:${name}`">{{ t(`translationAdmin.page.${name}`) }}</option>
             </optgroup>
           </select>
         </label>

@@ -114,12 +114,14 @@ class PeerTermsSpec : FunSpec() {
             sent(PeerEventType.TERMS_PUBLISHED).size shouldBe 0
 
             receive(PeerEventType.TERMS_PUBLISHED, admin, data) shouldContain "SKIPPED"
+            // The same text from a checkout on Windows is the same version.
+            receive(PeerEventType.TERMS_PUBLISHED, admin, data + ("texts" to texts.mapValues { it.value.replace("\n", "\r\n") })) shouldContain "SKIPPED"
             receive(PeerEventType.TERMS_PUBLISHED, admin, data + ("texts" to mapOf("de" to "Anders."))) shouldContain
                 """"status":"REJECTED","reason":"TERMS_DIFFER""""
             dsl.fetchExists(ACTIVITY_LOG, ACTIVITY_LOG.ACTION.eq("PEER_CONFLICT"), ACTIVITY_LOG.DETAIL.eq("TERMS_DIFFER")) shouldBe true
 
-            receive(PeerEventType.TERMS_LANGUAGE_ADDED, admin, mapOf("version" to later.toString(), "language" to "fr", "text" to "# Conditions"))
-            terms.textIn(later, "fr") shouldBe "# Conditions"
+            receive(PeerEventType.TERMS_LANGUAGE_ADDED, admin, mapOf("version" to later.toString(), "language" to "fr", "text" to "# Conditions\r\n\r\nPour {services}."))
+            terms.textIn(later, "fr") shouldBe "# Conditions\n\nPour {services}."
 
             receive(PeerEventType.TERMS_WITHDRAWN, admin, mapOf("version" to later.toString())) shouldContain "APPLIED"
             versions() shouldNotContain later.toString()
@@ -154,9 +156,10 @@ class PeerTermsSpec : FunSpec() {
         }
 
         test("the versions missing here are taken from the sister app's list") {
-            peer.termsList = listOf(PeerTermsVersion(later.toString(), false, mapOf("en" to "# Terms\n\nFrom there.")))
+            peer.termsList = listOf(PeerTermsVersion(later.toString(), false, mapOf("en" to "# Terms\r\n\r\nFrom there.")))
             peerTerms.reconcile()
             versions() shouldContain later.toString()
+            // Kept with line feeds only, as every member keeps it.
             terms.textIn(later, "en") shouldBe "# Terms\n\nFrom there."
         }
 
@@ -167,7 +170,8 @@ class PeerTermsSpec : FunSpec() {
             peer.termsList = same
             peerTerms.forget()
             mockMvc.perform(get("/public/peer")).andReturn().response.contentAsString shouldContain "\"sharedTerms\":false"
-            members.placeLog.termsList = same
+            // PlaceLog has them from a checkout on Windows: still the same.
+            members.placeLog.termsList = same.map { version -> version.copy(texts = version.texts.mapValues { it.value.replace("\n", "\r\n") }) }
             peerTerms.forget()
             mockMvc.perform(get("/public/peer")).andReturn().response.contentAsString shouldContain "\"sharedTerms\":true"
             peer.termsList = listOf(PeerTermsVersion(seed.toString(), true, mapOf("en" to "Other terms.")))

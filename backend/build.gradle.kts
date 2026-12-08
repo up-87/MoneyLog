@@ -25,7 +25,7 @@ repositories {
 }
 
 dependencies {
-    implementation("it.pieper:loglib-jvm:0.4.0")
+    implementation("it.pieper:loglib-jvm:0.6.0")
     implementation("org.jetbrains.kotlin:kotlin-reflect")
     // Lets request bodies omit fields that have Kotlin default values.
     implementation("tools.jackson.module:jackson-module-kotlin")
@@ -159,13 +159,14 @@ tasks.jar {
 }
 
 // The pages' texts and flags are the frontend's, one folder a language; the backend brings them as
-// i18n/ui.<language>.json, i18n/translationAdmin.<language>.json, i18n/termsAcceptance.<language>.json, i18n/{help,legal,terms}.<language>.md and i18n/flag.<language>.svg, to lay them into the translations folder and
-// serve them with what was changed there. The Docker build copies the folder to the same place.
+// i18n/ui.<language>.json, i18n/translationAdmin.<language>.json, i18n/termsAcceptance.<language>.json, i18n/help.<language>.md and i18n/flag.<language>.svg, to lay them into the translations folder and
+// serve them with what was changed there. The Docker build copies the folder to the same place. The legal notice and the
+// terms are LogLib's, the same in every Log app, and come with it as i18n/{legal,terms}.<language>.md.
 val frontendLanguages = layout.projectDirectory.dir("../frontend/src/i18n")
 tasks.processResources {
     inputs.dir(frontendLanguages)
     from(frontendLanguages) {
-        include("*/messages.json", "*/translationAdmin.json", "*/termsAcceptance.json", "*/money.json", "*/flag.svg", "*/help.md", "*/legal.md", "*/terms.md")
+        include("*/messages.json", "*/translationAdmin.json", "*/termsAcceptance.json", "*/money.json", "*/flag.svg", "*/help.md")
         eachFile {
             val language = file.parentFile.name
             path = when (name) {
@@ -173,7 +174,7 @@ tasks.processResources {
                 "translationAdmin.json" -> "i18n/translationAdmin.$language.json"
                 "termsAcceptance.json" -> "i18n/termsAcceptance.$language.json"
                 "money.json" -> "i18n/money.$language.json"
-                "help.md", "legal.md", "terms.md" -> "i18n/${name.substringBefore('.')}.$language.md"
+                "help.md" -> "i18n/help.$language.md"
                 else -> "i18n/flag.$language.svg"
             }
         }

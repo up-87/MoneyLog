@@ -2,3 +2,6 @@
 *.sh text eol=lf
 # The Gradle wrapper script runs in Linux containers as well.
 backend/gradlew text eol=lf
+# Texts the apps read and compare, alike on every checkout.
+*.md text eol=lf
+*.json text eol=lf

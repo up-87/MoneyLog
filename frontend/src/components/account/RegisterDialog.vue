@@ -144,13 +144,11 @@ onBeforeUnmount(() => {
             <span>{{ t('acceptTermsStart') }} <a href="/nutzungsbedingungen" target="_blank" rel="noopener" class="font-bold text-primary hover:underline" data-terms-link>{{ t('acceptTermsLink') }}</a>{{ t('acceptTermsEnd') }}</span>
           </label>
           <!-- One account for every app of the federation. The same terms in force everywhere were agreed
-               to above; the other apps' privacy policies are to read, not to agree to. -->
+               to above; the one privacy policy of all the apps is to read, not to agree to. -->
           <template v-if="peer.enabled">
             <p class="m-0 text-sm text-muted-foreground" data-federation-note>
               {{ t('registerFederation', { apps: members() }) }}
-              <template v-for="(member, index) in peer.members ?? []" :key="member.name">
-                <a :href="member.privacyUrl" target="_blank" rel="noopener" class="font-bold text-primary hover:underline" data-peer-privacy-link>{{ t('registerPrivacyOf', { app: member.name }) }}</a>{{ index < (peer.members?.length ?? 0) - 1 ? ', ' : '.' }}
-              </template>
+              <a href="/impressum#datenschutz" target="_blank" rel="noopener" class="font-bold text-primary hover:underline" data-privacy-link>{{ t('registerPrivacyLink') }}</a>{{ t('registerPrivacyEnd') }}
             </p>
             <label v-if="!peer.sharedTerms" class="flex items-start gap-2 text-sm">
               <input v-model="acceptedPeerTerms" type="checkbox" class="mt-0.5" required data-accept-peer-terms />

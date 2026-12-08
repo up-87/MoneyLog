@@ -3,12 +3,21 @@ export type PageName = 'help' | 'legal' | 'terms'
 
 export const PAGE_NAMES: readonly PageName[] = ['help', 'legal', 'terms']
 
-// Each language's pages are files of their own, loaded only when a reader needs them.
-const pageFiles = import.meta.glob<string>('../i18n/*/{help,legal,terms}.md', { query: '?raw', import: 'default' })
+/**
+ * The pages MoneyLog's own translations may change. The legal notice is LogLib's, the same in every
+ * Log app, and changes only there.
+ */
+export const EDITABLE_PAGES: readonly PageName[] = ['help', 'terms']
+
+// Each language's pages are files of their own, loaded only when a reader needs them: the help
+// MoneyLog's, the legal notice and the terms LogLib's.
+const pageFiles = import.meta.glob<string>('../i18n/*/help.md', { query: '?raw', import: 'default' })
+const sharedFiles = import.meta.glob<string>('/node_modules/@up-87/loglib/texts/*.md', { query: '?raw', import: 'default' })
 
 /** The page as MoneyLog brings it in [locale], if it does. */
 export function bundledPage(page: PageName, locale: string): Promise<string | undefined> {
-  return pageFiles[`../i18n/${locale}/${page}.md`]?.() ?? Promise.resolve(undefined)
+  const file = page === 'help' ? pageFiles[`../i18n/${locale}/help.md`] : sharedFiles[`/node_modules/@up-87/loglib/texts/${page}.${locale}.md`]
+  return file?.() ?? Promise.resolve(undefined)
 }
 
 /** The page as the server has it in [locale], where the administrator may have changed it. */

@@ -92,9 +92,15 @@ class TranslationService(private val folder: TranslationFolder, private val data
         return pageTexts().computeIfAbsent("$part.$language") { json.writeValueAsBytes(TranslationFiles.json("i18n/$it.json") ?: JsonNodeFactory.instance.objectNode()) }
     }
 
-    /** The Markdown text of [page] in [language]: the folder's file whole, else MoneyLog's own; null for a language or page MoneyLog lacks, or none. */
-    fun page(language: String, page: String): String? =
-        if (language in codes() && page in PAGES) TranslationFiles.text("i18n/$page.$language.md") else null
+    /**
+     * The Markdown text of [page] in [language]: the folder's file whole, else MoneyLog's own; a
+     * [SHARED_PAGES] page always LogLib's. Null for a language or page MoneyLog lacks, or none.
+     */
+    fun page(language: String, page: String): String? {
+        if (language !in codes() || page !in PAGES) return null
+        val path = "i18n/$page.$language.md"
+        return if (page in SHARED_PAGES) TranslationFiles.bundledBytes(path)?.toString(Charsets.UTF_8) else TranslationFiles.text(path)
+    }
 
     /** The flag of [language], where the translations have one. */
     fun flag(language: String): ByteArray? = language.takeIf { it in codes() }?.let { TranslationFiles.bytes(flagPath(it)) }
@@ -131,10 +137,14 @@ class TranslationService(private val folder: TranslationFolder, private val data
     /** Writes [content] to [path] in the folder; the database's names are taken into the database as well. */
     fun write(path: String, content: ByteArray) {
         val checked = checked(path)
+        require(!isShared(checked)) { "The legal notice is the same in every Log app and changes in LogLib only." }
         requireValid(content, checked.endsWith(".json"))
         store(checked, content)
         folder.reload()
     }
+
+    /** Whether [path] is a page of [SHARED_PAGES], LogLib's. */
+    private fun isShared(path: String) = SHARED_PAGES.any { path.startsWith("i18n/$it.") }
 
     /**
      * Writes each file of [zip], e.g. as [export] makes it, to the folder; the paths written. Entries are
@@ -150,6 +160,8 @@ class TranslationService(private val folder: TranslationFolder, private val data
                     // What archivers add of their own, e.g. __MACOSX/ or .DS_Store, is no translation.
                     if ("__MACOSX" in name.split('/') || name.substringAfterLast('/').startsWith('.')) return@forEach
                     val path = checked(name.substring(FOLDER_START.find(name)?.range?.first ?: 0))
+                    // An archive from before the legal notice was LogLib's may hold it; it stays LogLib's.
+                    if (isShared(path)) return@forEach
                     val content = stream.readNBytes(MAX_FILE_BYTES + 1)
                     total += content.size
                     require(total <= MAX_IMPORT_BYTES && files.size < MAX_IMPORT_FILES) { "An archive of translations has at most 500 files and 20 MB." }
@@ -214,7 +226,7 @@ class TranslationService(private val folder: TranslationFolder, private val data
             target.writeBytes("{}\n".toByteArray())
         }
         // A new language's pages are the English ones in use, to translate from there.
-        PAGES.forEach { page ->
+        (PAGES - SHARED_PAGES).forEach { page ->
             val target = folder.file("i18n/$page.$language.md")
             Files.createDirectories(target.parent)
             target.writeBytes((TranslationFiles.text("i18n/$page.$ENGLISH.md") ?: "").toByteArray())
@@ -351,6 +363,9 @@ class TranslationService(private val folder: TranslationFolder, private val data
 
         /** The pages whose text is a Markdown file of its own in each language, `i18n/<page>.<language>.md`. */
         val PAGES = listOf("help", "legal", "terms")
+
+        /** The pages LogLib brings, the same in every Log app: never taken from the folder, nor written there. */
+        val SHARED_PAGES = listOf("legal")
         private const val MAX_FILE_BYTES = 2 * 1024 * 1024
         private const val MAX_IMPORT_BYTES = 20 * 1024 * 1024
         private const val MAX_IMPORT_FILES = 500

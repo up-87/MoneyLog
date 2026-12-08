@@ -31,15 +31,15 @@ class TranslationPagesApiSpec : FunSpec() {
                 it.getContentAsString(Charsets.UTF_8) shouldStartWith "# Hilfe"
             }
 
-            translations.write("i18n/legal.de.md", "# Impressum im Ordner\n".toByteArray())
+            translations.write("i18n/help.de.md", "# Hilfe im Ordner\n".toByteArray())
             try {
-                mockMvc.perform(get("/public/translations/de/pages/legal")).andExpect(status().isOk)
-                    .andReturn().response.getContentAsString(Charsets.UTF_8) shouldBe "# Impressum im Ordner\n"
+                mockMvc.perform(get("/public/translations/de/pages/help")).andExpect(status().isOk)
+                    .andReturn().response.getContentAsString(Charsets.UTF_8) shouldBe "# Hilfe im Ordner\n"
             } finally {
-                translations.delete("i18n/legal.de.md")
+                translations.delete("i18n/help.de.md")
             }
             mockMvc.perform(get("/public/translations/de/pages/legal")).andExpect(status().isOk)
-                .andReturn().response.getContentAsString(Charsets.UTF_8) shouldBe translations.page("de", "legal")
+                .andReturn().response.getContentAsString(Charsets.UTF_8) shouldContain "MoneyLog"
         }
 
         test("a page or language there is not is 404") {

@@ -21,12 +21,14 @@ import org.springframework.test.context.ActiveProfiles
 import tools.jackson.databind.json.JsonMapper
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
+import java.nio.file.Files
 import java.util.UUID
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 import kotlin.io.path.exists
 import kotlin.io.path.readText
+import kotlin.io.path.writeBytes
 import kotlin.io.path.writeText
 
 @SpringBootTest(classes = [MoneyLogApplication::class])
@@ -93,6 +95,9 @@ class TranslationSpec : FunSpec() {
                 // The pages' texts are a file each, English until translated.
                 folder.file("i18n/help.$code.md").exists() shouldBe true
                 translations.page(code, "terms") shouldBe translations.page("en", "terms")
+                // The legal notice is LogLib's, the same in every app; a new language reads the English one until LogLib brings it.
+                folder.file("i18n/legal.$code.md").exists() shouldBe false
+                translations.page(code, "legal") shouldBe null
 
                 // The database's names are a file of their own; MoneyLog keeps no such names yet.
                 json.readTree(translations.read(TranslationService.databasePath(code))).size() shouldBe 0
@@ -113,14 +118,39 @@ class TranslationSpec : FunSpec() {
             translations.page("de", "help")!! shouldStartWith "# Hilfe"
             translations.page("de", "nope") shouldBe null
             translations.page("xx", "help") shouldBe null
-            val own = translations.page("de", "legal")
-            translations.write("i18n/legal.de.md", "# Impressum\n".toByteArray())
+            val own = translations.page("de", "help")
+            translations.write("i18n/help.de.md", "# Hilfe\n".toByteArray())
             try {
-                translations.page("de", "legal") shouldBe "# Impressum\n"
+                translations.page("de", "help") shouldBe "# Hilfe\n"
             } finally {
-                translations.delete("i18n/legal.de.md")
+                translations.delete("i18n/help.de.md")
             }
-            translations.page("de", "legal") shouldBe own
+            translations.page("de", "help") shouldBe own
+        }
+
+        test("the legal notice is LogLib's, shared by every Log app: none in the folder covers it, and none can be written there") {
+            val shared = translations.page("de", "legal")!!
+            listOf("{#datenschutz}", "MediaLog", "MoneyLog", "MoneyLog").forEach { shared shouldContain it }
+            // As an older MoneyLog left it in the folder.
+            val left = folder.file("i18n/legal.de.md")
+            Files.createDirectories(left.parent)
+            left.writeBytes("# Altes Impressum\n".toByteArray())
+            try {
+                translations.reload()
+                translations.page("de", "legal") shouldBe shared
+            } finally {
+                Files.deleteIfExists(left)
+                translations.reload()
+            }
+            shouldThrow<IllegalArgumentException> { translations.write("i18n/legal.de.md", "# Impressum\n".toByteArray()) }
+            // An archive from before keeps it, and the rest of it is taken.
+            val help = translations.page("de", "help")!!
+            try {
+                translations.import(zip("i18n/legal.de.md" to "# Altes Impressum\n", "i18n/help.de.md" to help)) shouldBe listOf("i18n/help.de.md")
+                folder.file("i18n/legal.de.md").exists() shouldBe false
+            } finally {
+                translations.delete("i18n/help.de.md")
+            }
         }
 
         test("a language MoneyLog brings cannot be deleted, nor one added twice, nor a file of another folder written") {

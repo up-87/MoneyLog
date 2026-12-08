@@ -195,8 +195,8 @@ importers:
         specifier: 1.0.0
         version: 1.0.0
       '@up-87/loglib':
-        specifier: 0.4.0
-        version: 0.4.0(vue@3.5.33(typescript@6.0.3))
+        specifier: 0.6.0
+        version: 0.6.0(vue@3.5.33(typescript@6.0.3))
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -881,8 +881,8 @@ packages:
   '@types/ws@8.18.1':
     resolution: {integrity: sha512-ThVF6DCVhA8kUGy+aazFQ4kXQ7E1Ty7A3ypFOe0IcJV8O/M511G99AW24irKrW56Wt44yG9+ij8FaqoBGkuBXg==}
 
-  '@up-87/loglib@0.4.0':
-    resolution: {integrity: sha512-JtldXOUpB9r8cf7KrKwmlR8MlNeSj+6FRIxjBBYGL6Hn0S1IDbY6HBA1XJXhI/xSbBUvXLUUIl/SPImdxATJIg==, tarball: https://npm.pkg.github.com/download/@up-87/loglib/0.4.0/5d7d4996bb05d12c697493ec74570107c5176308}
+  '@up-87/loglib@0.6.0':
+    resolution: {integrity: sha512-YyQm/YX2wC53XZjil5KJn9YblH25lhnPLtqEA1bYX0mCTNAnhZ4CbHBcB69CU5JC4NFcPXAj+7hZVLc8xA3ywg==, tarball: https://npm.pkg.github.com/download/@up-87/loglib/0.6.0/635a74b502e89509540c40dced019a1b6a4f80b8}
     peerDependencies:
       vue: ^3.5.0
 
@@ -2128,7 +2128,7 @@ snapshots:
     dependencies:
       '@types/node': 24.12.2
 
-  '@up-87/loglib@0.4.0(vue@3.5.33(typescript@6.0.3))':
+  '@up-87/loglib@0.6.0(vue@3.5.33(typescript@6.0.3))':
     dependencies:
       vue: 3.5.33(typescript@6.0.3)
 
