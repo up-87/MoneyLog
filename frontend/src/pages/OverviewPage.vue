@@ -10,6 +10,7 @@ import { vTooltip } from '../directives/tooltip'
 import CategoryDonut from '../components/money/CategoryDonut.vue'
 import { FormMessage } from '../components/ui/form-message'
 import LoadingWave from '../components/ui/LoadingWave.vue'
+import { useSwipe } from '../composables/useSwipe'
 
 /**
  * Where the money went in a month or a year: the spending by category as a ring, weighed against what
@@ -31,6 +32,12 @@ const loading = ref(false)
 const error = ref('')
 /** Whether the ring is drawn against what the account had; it can be switched off to see the shares alone. */
 const compare = ref(true)
+/** On a phone, a swipe across the page goes to the period after or before. */
+const page = ref<HTMLElement>()
+useSwipe(page, {
+  left: () => { if (start.value < spanStart(span.value)) start.value = moveSpan(span.value, start.value, 1) },
+  right: () => { start.value = moveSpan(span.value, start.value, -1) },
+})
 
 const currency = computed(() => overview.value?.currency ?? settings.value.currency)
 const money = (amount: number) => formatMoney(amount, currency.value, locale.value)
@@ -81,7 +88,7 @@ void load().catch(() => undefined)
 </script>
 
 <template>
-  <main class="mx-auto max-w-5xl px-4 py-10 sm:px-6" data-overview-page>
+  <main ref="page" class="mx-auto max-w-5xl px-4 py-10 sm:px-6" data-overview-page>
     <p class="mb-2 text-xs font-black tracking-[.16em] text-primary uppercase">{{ t('money.overview') }}</p>
     <h1 class="m-0 text-4xl font-black tracking-tight">{{ t('money.whereItWent') }}</h1>
     <p class="mt-2 mb-0 max-w-prose text-muted-foreground">{{ t('money.overviewHint') }}</p>

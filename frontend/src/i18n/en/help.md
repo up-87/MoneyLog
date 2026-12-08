@@ -24,6 +24,8 @@ The **+** button (at the top right, on a phone in the bar at the bottom) logs wh
 
 Faster still: on the start page, type a line such as *4.20 bakery* and press Enter. The first number is the amount, the rest the payee, with its usual category; *+2500 salary* logs income and *yesterday* the day before. **More** opens the full form with what you typed.
 
+What you buy often shows below it, with its usual amount: one tap logs it again for today. Whatever you log this way, or delete, can be taken back for a few seconds with **Undo** at the bottom. On a phone, swipe an entry in the timeline to the left to delete it, to the right to log it again today, and swipe the chart to go to the period before or after. Installed as an app, a long press on its icon logs spending or income straight away.
+
 An entry that comes again, such as the rent or a subscription, is logged once with **Repeats**: MoneyLog writes the next entries as their days come. Under [Categories](/categories#settings) you see your recurring entries and stop them.
 
 Click an entry in the [timeline](/timeline) to change or delete it. The timeline shows a week, a month or a year; the filters narrow it to a kind, a category, a payee or a text, and **CSV** downloads the entries for a spreadsheet.

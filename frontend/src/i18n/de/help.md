@@ -24,6 +24,8 @@ Der Knopf **+** (oben rechts, auf dem Handy in der Leiste unten) trägt ein, was
 
 Noch schneller: Tippe auf der Startseite eine Zeile wie *4,20 Bäcker* und drücke Enter. Die erste Zahl ist der Betrag, der Rest der Empfänger, mit seiner üblichen Kategorie; *+2500 Gehalt* trägt eine Einnahme ein und *gestern* den Vortag. **Mehr** öffnet das ganze Formular mit dem Getippten.
 
+Was du oft kaufst, steht darunter mit seinem üblichen Betrag: Ein Tipp trägt es für heute nochmal ein. Was du so einträgst oder löschst, kannst du ein paar Sekunden lang mit **Rückgängig** unten zurücknehmen. Auf dem Handy wischst du einen Eintrag in der Zeitleiste nach links, um ihn zu löschen, nach rechts, um ihn heute nochmal einzutragen, und das Diagramm, um zum Zeitraum davor oder danach zu gehen. Als App installiert, trägt ein langer Druck auf ihr Symbol gleich eine Ausgabe oder Einnahme ein.
+
 Einen Eintrag, der wiederkommt, etwa die Miete oder ein Abo, trägst du einmal mit **Wiederholt sich** ein: MoneyLog schreibt die nächsten Einträge, wenn ihr Tag kommt. Unter [Kategorien](/categories#settings) siehst du deine wiederkehrenden Einträge und beendest sie.
 
 Klick auf einen Eintrag in der [Zeitleiste](/timeline), um ihn zu ändern oder zu löschen. Die Zeitleiste zeigt eine Woche, einen Monat oder ein Jahr; die Filter grenzen sie auf eine Art, eine Kategorie, einen Empfänger oder einen Text ein, und **CSV** lädt die Einträge für eine Tabellenkalkulation herunter.

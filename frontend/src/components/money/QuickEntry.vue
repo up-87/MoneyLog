@@ -1,21 +1,22 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useAuth } from '../../composables/useAuth'
+import { useEntryActions } from '../../composables/useEntryActions'
 import { useMoney } from '../../composables/useMoney'
-import { useNotice } from '../../composables/useNotice'
 import { formatDate, todayIso } from '../../lib/dateFormat'
-import { categoryName, chartColor, formatMoney } from '../../lib/money'
-import { parseQuickEntry } from '../../lib/quickEntry'
+import { categoryName, chartColor, formatMoney, type Entry } from '../../lib/money'
+import { parseQuickEntry, usualEntries, type UsualEntry } from '../../lib/quickEntry'
 
 /**
  * Logs an entry from one line, e.g. "4,20 bakery": as it is typed, it shows what it will log, with
  * the payee's category; Enter logs it. Anything more goes to the full dialog, which opens with it.
+ * Below, what is often spent ([recent] entries, newest first) logs again in one tap. Each can be undone.
  */
+const props = defineProps<{ recent?: Entry[] }>()
 const { t, locale } = useI18n()
-const { apiFetch } = useAuth()
-const { notify } = useNotice()
-const { settings, payees, categoryById, changed, openEntry } = useMoney()
+const { settings, payees, categoryById, openEntry } = useMoney()
+const { log: logEntry } = useEntryActions()
+const usual = computed(() => usualEntries(props.recent ?? []))
 
 const text = ref('')
 const busy = ref(false)
@@ -34,21 +35,30 @@ async function log() {
   busy.value = true
   error.value = ''
   try {
-    await apiFetch('/api/money/entries', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        kind: entry.kind,
-        day: entry.day,
-        amount: entry.amount,
-        payeeId: entry.payee?.id,
-        payeeName: entry.payeeName,
-        payment: entry.kind === 'EXPENSE' ? settings.value.defaultPayment ?? undefined : undefined,
-      }),
+    await logEntry({
+      kind: entry.kind,
+      day: entry.day,
+      amount: entry.amount,
+      payeeId: entry.payee?.id,
+      payeeName: entry.payeeName,
+      payment: entry.kind === 'EXPENSE' ? settings.value.defaultPayment : undefined,
     })
-    notify(t(entry.kind === 'EXPENSE' ? 'money.entry.loggedExpense' : 'money.entry.loggedIncome'))
     text.value = ''
-    await changed()
+  } catch (caught) {
+    error.value = caught instanceof Error ? caught.message : t('requestFailed')
+  } finally {
+    busy.value = false
+  }
+}
+
+/** One tap: what is usually spent there, today. */
+async function logUsual(usual: UsualEntry) {
+  if (busy.value) return
+  busy.value = true
+  error.value = ''
+  try {
+    const { entry } = usual
+    await logEntry({ kind: 'EXPENSE', day: today, amount: usual.amount, payeeId: entry.payee?.id, categoryId: entry.categoryId, payment: entry.payment }, entry.payee?.name)
   } catch (caught) {
     error.value = caught instanceof Error ? caught.message : t('requestFailed')
   } finally {
@@ -92,5 +102,22 @@ function more() {
       <template v-else-if="error"><span class="text-destructive" role="alert">{{ error }}</span></template>
       <template v-else>{{ t('money.quick.hint') }}</template>
     </p>
+    <!-- What is often spent, one tap each; it scrolls sideways on a phone rather than wrapping. -->
+    <div v-if="usual.length" class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0" :aria-label="t('money.quick.usual')" role="group" data-usual>
+      <button
+        v-for="item in usual"
+        :key="item.entry.payee!.id"
+        type="button"
+        class="flex h-10 shrink-0 items-center gap-2 rounded-full border bg-card px-3 text-sm shadow-sm transition active:scale-95 disabled:opacity-50"
+        :disabled="busy"
+        :aria-label="t('money.quick.logUsual', { name: item.entry.payee!.name, amount: formatMoney(item.amount, settings.currency, locale) })"
+        :data-usual-payee="item.entry.payee!.id"
+        @click="logUsual(item)"
+      >
+        <span class="size-2.5 rounded-[2px]" :style="{ background: chartColor(item.entry.categoryId ? categoryById.get(item.entry.categoryId)?.color : 'gray') }" aria-hidden="true" />
+        <strong class="max-w-32 truncate">{{ item.entry.payee!.name }}</strong>
+        <span class="text-muted-foreground tabular-nums">{{ formatMoney(item.amount, settings.currency, locale) }}</span>
+      </button>
+    </div>
   </form>
 </template>

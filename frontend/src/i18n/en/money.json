@@ -243,7 +243,9 @@
     "hint": "An amount and where: Enter logs it. \"+\" for income, \"yesterday\" for the day before.",
     "log": "Log",
     "newPayee": "{name} (new)",
-    "more": "More"
+    "more": "More",
+    "usual": "Often spent: one tap logs it again today",
+    "logUsual": "Log {amount} at {name} today"
   },
   "glanceForecast": "Heading for {amount} this month",
   "glanceSafe": "{amount} a day left to spend",
@@ -285,5 +287,12 @@
     "perMonth": "A month",
     "perYear": "A year",
     "amountPerMonth": "{amount} / month"
+  },
+  "undo": "Undo",
+  "loggedWhat": "Logged −{amount} {what}",
+  "receivedWhat": "Logged +{amount} {what}",
+  "swipe": {
+    "delete": "Delete",
+    "again": "Again today"
   }
 }

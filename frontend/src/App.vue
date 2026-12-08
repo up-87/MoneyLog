@@ -31,6 +31,7 @@ const InsightsPage = defineAsyncComponent(pages.insights)
 const CategoriesPage = defineAsyncComponent(pages.categories)
 const PayeesPage = defineAsyncComponent(pages.payees)
 const EntryDialog = defineAsyncComponent(pages.entryDialog)
+const UndoBar = defineAsyncComponent(() => import('./components/money/UndoBar.vue'))
 
 const { apiFetch, currentUser, isAuthenticated, isAdmin, isStaff, initialize, dispose, logout, changePassword } = useAuth()
 const route = useRoute()
@@ -93,6 +94,13 @@ const LOGGING = ['timeline', 'overview', 'insights', 'categories', 'payees']
 /** The dialog that logs an entry, which any page opens; it goes with the session. */
 const { draft: entryDraft, closeEntry, openEntry } = useMoney()
 watch([isAuthenticated, currentUser], () => closeEntry())
+
+// The app's shortcuts (manifest) lead here to log spending or income at once.
+watch([isAuthenticated, () => route.query.log], ([authenticated, log]) => {
+  if (!authenticated || isAdmin.value || (log !== 'expense' && log !== 'income')) return
+  openEntry({ kind: log === 'income' ? 'INCOME' : 'EXPENSE' })
+  void router.replace({ path: route.path, hash: route.hash })
+}, { immediate: true })
 
 // PlaceLog's "log spending" leads here: the entry dialog opens for that visit and its day.
 watch([isAuthenticated, () => route.query.log], ([authenticated, log]) => {
@@ -211,6 +219,7 @@ onBeforeUnmount(() => {
     <AppFooter />
     <MobileNavigation v-if="isAuthenticated" :managing="isAdmin" />
     <EntryDialog v-if="isAuthenticated && !isAdmin && entryDraft" :key="entryDraft.entry?.id ?? 'new'" />
+    <UndoBar v-if="isAuthenticated && !isAdmin" />
     <TermsAcceptance v-if="isAuthenticated && !isAdmin && (mustAcceptTerms || termsStatus?.notice)" />
   </div>
   <!-- While the installation and the session are looked up. -->

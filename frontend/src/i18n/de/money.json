@@ -243,7 +243,9 @@
     "hint": "Betrag und wo: Enter erfasst es. „+“ für Einnahmen, „gestern“ für den Vortag.",
     "log": "Erfassen",
     "newPayee": "{name} (neu)",
-    "more": "Mehr"
+    "more": "Mehr",
+    "usual": "Oft ausgegeben: Ein Tipp trägt es heute nochmal ein",
+    "logUsual": "{amount} bei {name} für heute eintragen"
   },
   "glanceForecast": "Auf dem Weg zu {amount} diesen Monat",
   "glanceSafe": "Noch {amount} pro Tag verfügbar",
@@ -285,5 +287,12 @@
     "perMonth": "Im Monat",
     "perYear": "Im Jahr",
     "amountPerMonth": "{amount} / Monat"
+  },
+  "undo": "Rückgängig",
+  "loggedWhat": "Eingetragen: −{amount} {what}",
+  "receivedWhat": "Eingetragen: +{amount} {what}",
+  "swipe": {
+    "delete": "Löschen",
+    "again": "Heute nochmal"
   }
 }

@@ -19,12 +19,18 @@ import { Button } from '../components/ui/button'
 import { Input } from '../components/ui/input'
 import { FormMessage } from '../components/ui/form-message'
 import LoadingWave from '../components/ui/LoadingWave.vue'
+import SwipeRow from '../components/money/SwipeRow.vue'
+import { useEntryActions } from '../composables/useEntryActions'
+import { useSwipe } from '../composables/useSwipe'
+import { useUndo } from '../composables/useUndo'
 
 /**
  * The account's money a week, a month or a year at a time: what was spent per day (per month in a
  * year) by category, and below, day by day, every entry, which opens to be changed. The period opens
  * the calendar, its days with entries marked, to go far back at once. Filters narrow the entries to
  * a kind, a category or a payee, or to what a text finds; the period's entries download as CSV.
+ * On a phone, swiping the chart goes to the period before or after, and swiping an entry left
+ * deletes it, right logs it again today, each with a moment to undo.
  */
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -49,7 +55,9 @@ const error = ref('')
 
 const currency = computed(() => timeline.value?.currency ?? settings.value.currency)
 const money = (amount: number) => formatMoney(amount, currency.value, locale.value)
-const entries = computed(() => timeline.value?.entries ?? [])
+const { hidden } = useUndo()
+const { logAgain, remove } = useEntryActions()
+const entries = computed(() => (timeline.value?.entries ?? []).filter(entry => !hidden.value.has(entry.id)))
 const spent = computed(() => sum(entries.value.filter(entry => entry.kind === 'EXPENSE').map(entry => entry.amount)))
 const received = computed(() => sum(entries.value.filter(entry => entry.kind === 'INCOME').map(entry => entry.amount)))
 /** The days shown so far, for an average that does not count the days to come. */
@@ -104,6 +112,15 @@ const firstDay = computed(() => activeDays.value[0])
 const atFirst = computed(() => Boolean(firstDay.value) && start.value <= spanStart(span.value, firstDay.value!))
 const calendarOpen = ref(false)
 const periodButton = ref<HTMLElement>()
+const periodSection = ref<HTMLElement>()
+useSwipe(periodSection, {
+  left: () => { if (start.value < current.value) start.value = moveSpan(span.value, start.value, 1) },
+  right: () => { if (!atFirst.value) start.value = moveSpan(span.value, start.value, -1) },
+})
+
+function again(entry: Entry) {
+  logAgain(entry).catch(caught => { error.value = caught instanceof Error ? caught.message : t('requestFailed') })
+}
 
 async function loadDays() {
   try {
@@ -214,7 +231,7 @@ const select = 'h-9 min-w-0 rounded-md border border-input bg-background px-2 te
       </div>
     </div>
 
-    <section class="mt-8 rounded-3xl border bg-card p-5 shadow-sm sm:p-6" data-timeline-period>
+    <section ref="periodSection" class="mt-8 rounded-3xl border bg-card p-5 shadow-sm sm:p-6" data-timeline-period>
       <div class="mb-4 flex justify-center">
         <div class="inline-grid grid-cols-3 border" role="radiogroup" :aria-label="t('money.span')">
           <button
@@ -301,28 +318,30 @@ const select = 'h-9 min-w-0 rounded-md border border-input bg-background px-2 te
       </h3>
       <ol class="m-0 mt-2 grid list-none gap-1 p-0">
         <li v-for="entry in group.entries" :key="entry.id" data-timeline-entry>
-          <button
-            type="button"
-            class="flex w-full items-center gap-3 px-2 py-2 text-left transition hover:bg-muted/60"
-            :aria-label="t('money.editEntry', { what: entry.payee?.name ?? categoryName(entry.categoryId ? categoryById.get(entry.categoryId) : undefined, t), amount: money(entry.amount) })"
-            :data-entry="entry.id"
-            @click="openEntry({ entry })"
-          >
-            <span
-              class="grid size-10 shrink-0 place-items-center text-sm font-black text-white"
-              :style="{ background: chartColor(entry.categoryId ? categoryById.get(entry.categoryId)?.color : 'gray') }"
-              aria-hidden="true"
-            >{{ (entry.payee?.name ?? categoryName(entry.categoryId ? categoryById.get(entry.categoryId) : undefined, t)).slice(0, 1).toUpperCase() }}</span>
-            <span class="min-w-0 flex-1">
-              <strong class="block truncate">{{ entry.payee?.name ?? categoryName(entry.categoryId ? categoryById.get(entry.categoryId) : undefined, t) }}</strong>
-              <span class="block truncate text-sm text-muted-foreground">
-                {{ categoryName(entry.categoryId ? categoryById.get(entry.categoryId) : undefined, t) }}<template v-if="entry.payment"> · {{ t(`money.payment.${entry.payment}`) }}</template><template v-if="entry.recurrenceId"> · ↻</template><template v-if="entry.visitId"> · {{ t('money.visit.marker') }}</template><template v-if="entry.note"> · {{ entry.note }}</template>
+          <SwipeRow :left-label="t('money.swipe.delete')" :right-label="t('money.swipe.again')" @left="remove(entry)" @right="again(entry)">
+            <button
+              type="button"
+              class="flex w-full items-center gap-3 px-2 py-2 text-left transition hover:bg-muted/60"
+              :aria-label="t('money.editEntry', { what: entry.payee?.name ?? categoryName(entry.categoryId ? categoryById.get(entry.categoryId) : undefined, t), amount: money(entry.amount) })"
+              :data-entry="entry.id"
+              @click="openEntry({ entry })"
+            >
+              <span
+                class="grid size-10 shrink-0 place-items-center text-sm font-black text-white"
+                :style="{ background: chartColor(entry.categoryId ? categoryById.get(entry.categoryId)?.color : 'gray') }"
+                aria-hidden="true"
+              >{{ (entry.payee?.name ?? categoryName(entry.categoryId ? categoryById.get(entry.categoryId) : undefined, t)).slice(0, 1).toUpperCase() }}</span>
+              <span class="min-w-0 flex-1">
+                <strong class="block truncate">{{ entry.payee?.name ?? categoryName(entry.categoryId ? categoryById.get(entry.categoryId) : undefined, t) }}</strong>
+                <span class="block truncate text-sm text-muted-foreground">
+                  {{ categoryName(entry.categoryId ? categoryById.get(entry.categoryId) : undefined, t) }}<template v-if="entry.payment"> · {{ t(`money.payment.${entry.payment}`) }}</template><template v-if="entry.recurrenceId"> · ↻</template><template v-if="entry.visitId"> · {{ t('money.visit.marker') }}</template><template v-if="entry.note"> · {{ entry.note }}</template>
+                </span>
               </span>
-            </span>
-            <span class="shrink-0 font-bold tabular-nums" :class="entry.kind === 'INCOME' ? 'text-primary' : ''" data-entry-amount>
-              {{ entry.kind === 'INCOME' ? '+' : '−' }} {{ money(entry.amount) }}
-            </span>
-          </button>
+              <span class="shrink-0 font-bold tabular-nums" :class="entry.kind === 'INCOME' ? 'text-primary' : ''" data-entry-amount>
+                {{ entry.kind === 'INCOME' ? '+' : '−' }} {{ money(entry.amount) }}
+              </span>
+            </button>
+          </SwipeRow>
         </li>
       </ol>
     </section>

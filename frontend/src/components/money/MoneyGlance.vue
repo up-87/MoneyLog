@@ -25,6 +25,8 @@ const { categoryById, settings, version, load, openEntry } = useMoney()
 const today = todayIso()
 const overview = ref<Overview>()
 const recent = ref<Entry[]>([])
+/** The last 60 days' entries, for what is often spent. */
+const latestEntries = ref<Entry[]>([])
 const week = ref<Bar[]>([])
 const forecast = ref<Forecast>()
 const loaded = ref(false)
@@ -45,6 +47,7 @@ async function loadGlance() {
     // The forecast is a bonus: the glance shows without it.
     apiFetch<Insights>('/api/money/insights').then(insights => { forecast.value = insights.forecast }).catch(() => undefined)
     recent.value = latest.entries.slice(0, 6)
+    latestEntries.value = latest.entries
     week.value = chartDays(weekStart, today, latest.entries).map(day => ({
       key: day.day,
       label: `${weekdayName(day.day, locale.value, 'long')}, ${formatDate(day.day, 'DAY', locale.value)}`,
@@ -83,7 +86,7 @@ void load().catch(() => undefined)
       </div>
     </div>
 
-    <QuickEntry />
+    <QuickEntry :recent="latestEntries" />
 
     <div class="grid gap-6 lg:grid-cols-[3fr_2fr]">
       <section class="grid gap-5 rounded-3xl border bg-card p-5 shadow-sm sm:p-6" data-glance-month>

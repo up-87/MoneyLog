@@ -1,4 +1,4 @@
-import { addDays, parseAmount, type MoneyKind, type Payee } from './money'
+import { addDays, parseAmount, type Entry, type MoneyKind, type Payee } from './money'
 
 /** What a line typed in a hurry says: an amount, maybe a payee and a day. */
 export interface QuickEntry {
@@ -47,4 +47,31 @@ export function parseQuickEntry(text: string, currency: string, payees: Payee[],
   const starting = payees.filter(payee => payee.name.toLowerCase().startsWith(lower))
   const payee = payees.find(payee => payee.name.toLowerCase() === lower) ?? (starting.length === 1 ? starting[0] : undefined)
   return payee ? { kind, amount, day, payee } : { kind, amount, day, payeeName: name }
+}
+
+/** Something logged often: its latest entry, how often, and the amount it usually comes to. */
+export interface UsualEntry { entry: Entry; times: number; amount: number }
+
+/**
+ * What is spent at the same payee again and again, most often first: the amount it came to most
+ * often (the latest of equally frequent ones), for logging it again in one tap. [entries] are
+ * newest first, as the timeline gives them.
+ */
+export function usualEntries(entries: Entry[], max = 6): UsualEntry[] {
+  const byPayee = new Map<string, Entry[]>()
+  for (const entry of entries) {
+    if (entry.kind !== 'EXPENSE' || !entry.payee || entry.recurrenceId) continue
+    byPayee.set(entry.payee.id, [...byPayee.get(entry.payee.id) ?? [], entry])
+  }
+  return [...byPayee.values()]
+    .filter(group => group.length >= 2)
+    .map(group => {
+      const counts = new Map<number, number>()
+      for (const entry of group) counts.set(entry.amount, (counts.get(entry.amount) ?? 0) + 1)
+      const most = Math.max(...counts.values())
+      const amount = group.find(entry => counts.get(entry.amount) === most)!.amount
+      return { entry: group[0]!, times: group.length, amount }
+    })
+    .sort((a, b) => b.times - a.times || b.entry.day.localeCompare(a.entry.day))
+    .slice(0, max)
 }
