@@ -608,6 +608,15 @@ sender and is signed for its receiver (HMAC-SHA256 over sender and receiver, met
 query, time and body), so it cannot be replayed at another member. Events go through an outbox per
 member: one member being down only delays its own. The databases stay apart.
 
+**Signing in once:** where the apps run under one domain, e.g. `moneylog.example.com` and
+`placelog.example.com`, a sign-in in one counts in all, and signing out in one signs out of all.
+The sign-in sets the cookie `LOG_SESSION` for that domain; an app without a session of its own asks
+the app that issued it, over the internal port, whether it still holds. The domain is the one the
+public addresses share (MoneyLog's own is `moneylog.mail.link-base-url`); on one host, as on
+`localhost`, the cookie is that host's. `moneylog.federation.cookie-domain` names another,
+`single-sign-on: false` switches it off. Every subdomain of that domain receives the cookie: under a
+domain shared with services of others, name a narrower one or switch it off.
+
 The federation itself is LogLib's (`it.pieper.loglib.federation`, from 0.4.0): MoneyLog brings its configuration and Spring wiring (`peer/Federation.kt`), the adapters to its accounts, terms and activity log (`peer/FederationAdapters.kt`), the guard of its internal port (`peer/PeerServer.kt`) and its controllers.
 
 ```sh

@@ -19,6 +19,7 @@ import it.pieper.loglib.federation.PeerOutboxTable
 import it.pieper.loglib.federation.PeerTerms
 import it.pieper.loglib.federation.PeerTermsOutbox
 import it.pieper.loglib.federation.PeerUsernames
+import it.pieper.loglib.federation.SsoSessions
 import it.pieper.moneylog.MoneyLogVersion
 import org.jooq.DSLContext
 import org.springframework.beans.factory.ObjectProvider
@@ -44,7 +45,9 @@ class FederationProperties(
     key: String = "",
     port: Int = 9082,
     members: List<FederationMember> = emptyList(),
-) : Federation(OWN_NAME, key, port, members) {
+    singleSignOn: Boolean = true,
+    cookieDomain: String = "",
+) : Federation(OWN_NAME, key, port, members, singleSignOn, cookieDomain) {
     companion object {
         const val OWN_NAME = "MoneyLog"
     }
@@ -66,6 +69,9 @@ class FederationConfiguration {
     @Bean(destroyMethod = "close")
     fun peerDelivery(table: PeerOutboxTable, federation: FederationProperties, members: Members, listeners: List<MemberResultListener>) =
         PeerDelivery(table, federation, members, listeners)
+
+    @Bean
+    fun ssoSessions(dsl: DSLContext) = SsoSessions(dsl)
 
     @Bean
     fun accountLinks(dsl: DSLContext, json: ObjectMapper) = AccountLinks(dsl, json)
@@ -107,7 +113,8 @@ class FederationConfiguration {
         terms: PeerTerms,
         json: ObjectMapper,
         activity: FederationActivity,
-    ) = PeerInbox(dsl, transaction, accounts.handlers(json) + usernames.handlers() + terms.handlers(json)) { member, event ->
+        sessions: SingleSignOnService,
+    ) = PeerInbox(dsl, transaction, accounts.handlers(json) + usernames.handlers() + terms.handlers(json) + sessions.handlers()) { member, event ->
         activity.conflict("${event.type} ($member)", "FAILED")
     }
 

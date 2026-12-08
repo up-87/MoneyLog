@@ -2,6 +2,8 @@ package it.pieper.moneylog.peer
 
 import it.pieper.loglib.federation.PeerInbox
 import it.pieper.loglib.federation.PeerUsernames
+import it.pieper.loglib.federation.SessionCheck
+import it.pieper.loglib.federation.VerifiedSession
 import it.pieper.loglib.peer.ClaimAnswer
 import it.pieper.loglib.peer.PeerEventBatch
 import it.pieper.loglib.peer.PeerResults
@@ -24,6 +26,7 @@ class PeerController(
     private val inbox: PeerInbox,
     private val usernames: PeerUsernames,
     private val terms: TermsService,
+    private val singleSignOn: SingleSignOnService,
 ) {
     /** Every version of the terms here, with its texts. */
     @GetMapping("/terms")
@@ -41,6 +44,11 @@ class PeerController(
     @PostMapping("/usernames/claim")
     fun claim(@RequestAttribute(PeerPortGuard.SENDER) sender: String, @RequestBody claim: UsernameClaim): ClaimAnswer =
         ClaimAnswer(usernames.grant(sender, claim.username, claim.accountId))
+
+    /** The session a token issued here opens, for a member signing its browser in; 404 while there is none. */
+    @PostMapping("/sessions/verify")
+    fun verifySession(@RequestBody check: SessionCheck): ResponseEntity<VerifiedSession> =
+        singleSignOn.verify(check.secret)?.let { ResponseEntity.ok(it) } ?: ResponseEntity.notFound().build()
 
     /** Every name an account here holds. */
     @GetMapping("/usernames")

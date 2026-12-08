@@ -91,11 +91,13 @@ class TokenService(
         return RefreshedSession(token.userId, token.familyId).takeIf { token.expiresAt.toInstant().isAfter(now) }
     }
 
-    /** Ends the session the refresh token belongs to. */
+    /** Ends the session the refresh token belongs to; whose it was and its family, if it was one. */
     @Transactional
-    fun revokeRefreshToken(refreshToken: String) {
-        refreshTokenRepository.find(hash(refreshToken))?.let { refreshTokenRepository.deleteFamily(it.familyId) }
-    }
+    fun revokeRefreshToken(refreshToken: String): RefreshedSession? =
+        refreshTokenRepository.find(hash(refreshToken))?.let {
+            refreshTokenRepository.deleteFamily(it.familyId)
+            RefreshedSession(it.userId, it.familyId)
+        }
 
     /**
      * Ends every session: refresh tokens are deleted and outstanding access tokens stop validating.

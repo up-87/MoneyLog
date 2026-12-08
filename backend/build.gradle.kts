@@ -25,7 +25,7 @@ repositories {
 }
 
 dependencies {
-    implementation("it.pieper:loglib-jvm:0.6.0")
+    implementation("it.pieper:loglib-jvm:0.7.0")
     implementation("org.jetbrains.kotlin:kotlin-reflect")
     // Lets request bodies omit fields that have Kotlin default values.
     implementation("tools.jackson.module:jackson-module-kotlin")

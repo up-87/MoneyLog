@@ -32,6 +32,7 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf
 import tools.jackson.databind.ObjectMapper
+import it.pieper.loglib.federation.SingleSignOn
 import org.jooq.DSLContext
 import it.pieper.moneylog.jooq.tables.references.EMAIL_VERIFICATIONS
 import it.pieper.moneylog.jooq.tables.references.INSTALLATION_SETTINGS
@@ -137,6 +138,8 @@ class AuthFlowSpec : BehaviorSpec() {
                     )
                     authResponse(result).accessToken.isNotBlank().shouldBeTrue()
                     refreshCookie(result).isHttpOnly.shouldBeTrue()
+                    // Without a federation there is no other app to sign in to.
+                    result.response.getCookie(SingleSignOn.SESSION_COOKIE) shouldBe null
                 }
             }
 

@@ -2,6 +2,7 @@ package it.pieper.moneylog.peer
 
 import it.pieper.loglib.federation.MemberClient
 import it.pieper.loglib.federation.Members
+import it.pieper.loglib.federation.VerifiedSession
 import it.pieper.loglib.peer.EventResult
 import it.pieper.loglib.peer.PeerEvent
 import it.pieper.loglib.peer.PeerTermsVersion
@@ -31,6 +32,9 @@ class FakeMember(override val name: String) : MemberClient {
     /** The member's versions of the terms. */
     @Volatile var termsList: List<PeerTermsVersion> = emptyList()
 
+    /** The session a secret opens there; by default none. */
+    @Volatile var sessions: (String) -> VerifiedSession? = { null }
+
     /** What the member answers to other GETs, by path. */
     @Volatile var answers: (String) -> Any? = { null }
     val asked = CopyOnWriteArrayList<String>()
@@ -45,6 +49,7 @@ class FakeMember(override val name: String) : MemberClient {
         termsList = emptyList()
         answers = { null }
         asked.clear()
+        sessions = { null }
     }
 
     override fun ping() = reachable
@@ -68,6 +73,11 @@ class FakeMember(override val name: String) : MemberClient {
     override fun terms(): List<PeerTermsVersion> {
         unreachable()
         return termsList
+    }
+
+    override fun verifySession(secret: String): VerifiedSession? {
+        unreachable()
+        return sessions(secret)
     }
 
     @Suppress("UNCHECKED_CAST")

@@ -22,6 +22,7 @@ import it.pieper.moneylog.auth.application.AuthenticatedUserMissingException
 import it.pieper.moneylog.auth.security.AccountThrottle
 import it.pieper.moneylog.auth.security.userId
 import it.pieper.moneylog.config.userMessage
+import it.pieper.moneylog.peer.SingleSignOnService
 import org.slf4j.LoggerFactory
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.web.bind.annotation.RestController
@@ -38,6 +39,7 @@ class AuthController(
     private val setup: SetupService,
     private val throttle: AccountThrottle,
     private val devices: TrustedDevices,
+    private val singleSignOn: SingleSignOnService,
 ) {
     /** Creates the account; it signs in only after its email address was confirmed. */
     @PostMapping("/auth/register")
@@ -108,28 +110,31 @@ class AuthController(
         } catch (invalid: IllegalArgumentException) {
             return ResponseEntity.badRequest().body(mapOf("error" to invalid.said("Password update failed.")))
         } ?: return ResponseEntity.badRequest().body(mapOf("error" to "The confirmation code is invalid or has expired."))
-        return signedIn(tokenService.revokeAllSessions(user))
+        return signedIn(endAllSessions(user))
     }
 
     @PostMapping("/auth/refresh")
     fun refresh(request: HttpServletRequest): ResponseEntity<Any> {
         // A rejected refresh must not clear the cookie: when two tabs race, the loser's stale token
         // is rejected after the winner already received a rotated cookie, and clearing would delete it.
-        val refreshToken = authCookieService.refreshToken(request)
-            ?: return invalidRefreshToken()
-        val session = tokenService.consumeRefreshToken(refreshToken)
-            ?: return invalidRefreshToken()
-        val user = userStore.findById(session.userId)
-            ?: return invalidRefreshToken()
-
-        return signedIn(user, session.familyId)
+        val session = authCookieService.refreshToken(request)?.let(tokenService::consumeRefreshToken)
+        if (session != null) {
+            val user = userStore.findById(session.userId) ?: return invalidRefreshToken()
+            return signedIn(user, session.familyId)
+        }
+        // No session of its own: one of the federation, opened in another app, gives it one.
+        val shared = singleSignOn.session(request) ?: return invalidRefreshToken()
+        val user = userStore.findById(shared.accountId) ?: return invalidRefreshToken()
+        return signedIn(user, shared.sessionId)
     }
 
     @PostMapping("/auth/logout")
     fun logout(request: HttpServletRequest): ResponseEntity<Void> {
-        authCookieService.refreshToken(request)?.let(tokenService::revokeRefreshToken)
+        val ended = authCookieService.refreshToken(request)?.let(tokenService::revokeRefreshToken)
+        // Signing out here signs out of every app of the federation.
+        val shared = singleSignOn.signOut(ended?.familyId, ended?.userId)
         return ResponseEntity.noContent()
-            .header(HttpHeaders.SET_COOKIE, authCookieService.clear().toString())
+            .header(HttpHeaders.SET_COOKIE, *listOfNotNull(authCookieService.clear(), shared).map { it.toString() }.toTypedArray())
             .build()
     }
 
@@ -179,7 +184,7 @@ class AuthController(
             ?: return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(mapOf("error" to "The current password is incorrect."))
 
-        signedIn(tokenService.revokeAllSessions(user))
+        signedIn(endAllSessions(user))
     }.getOrElse {
         if (it is AuthenticatedUserMissingException) throw it
         ResponseEntity.badRequest().body(mapOf("error" to it.said("Password update failed.")))
@@ -276,15 +281,27 @@ class AuthController(
     }
 
     /** Signs [user] in: new tokens, and this browser is one the account signed in with. */
+    /**
+     * Tokens for [user] in the session [familyId] continues; without one, a new session, which the
+     * other apps of the federation under the same domain take up as well.
+     */
     private fun signedIn(
         user: User,
-        familyId: UUID = UUID.randomUUID(),
+        familyId: UUID? = null,
         status: HttpStatus = HttpStatus.OK,
     ): ResponseEntity<Any> {
-        val tokens = tokenService.issueTokens(user, familyId)
+        val (family, shared) = familyId?.let { it to null } ?: singleSignOn.signIn(user.id)
+        val tokens = tokenService.issueTokens(user, family)
+        val cookies = listOfNotNull(authCookieService.create(tokens.refreshToken), devices.cookie(user), shared)
         return ResponseEntity.status(status)
-            .header(HttpHeaders.SET_COOKIE, authCookieService.create(tokens.refreshToken).toString(), devices.cookie(user).toString())
+            .header(HttpHeaders.SET_COOKIE, *cookies.map { it.toString() }.toTypedArray())
             .body(tokens.response)
+    }
+
+    /** Ends every session of [user], here and those of the federation it opened; the user for the tokens of the session that stays. */
+    private fun endAllSessions(user: User): User {
+        singleSignOn.endAll(user.id)
+        return tokenService.revokeAllSessions(user)
     }
 
     // What MoneyLog refused in its own words; anything else failed in a way that is nobody's to read,

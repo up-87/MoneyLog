@@ -34,6 +34,12 @@ moneylog.federation:
   key: ""
   # The internal port of this backend, where the members reach it.
   port: 9082
+  # Signing in once: a sign-in here counts in every member under the same domain, and signing out
+  # signs out of all (see "Federation" in the README). The domain is the one the public addresses of
+  # MoneyLog (moneylog.mail.link-base-url) and the members share, e.g. example.com for
+  # moneylog.example.com and placelog.example.com; name it here where that does not fit.
+  single-sign-on: true
+  cookie-domain: ""
   members: []
   # members:
   #   - name: MediaLog
