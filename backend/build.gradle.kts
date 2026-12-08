@@ -88,7 +88,7 @@ jooq {
                         "it.pieper.moneylog.auth.persistence.VerificationPurpose" to """email_verifications\.purpose""",
                         "it.pieper.moneylog.money.MoneyKind" to """(categories|recurrences|entries)\.kind""",
                         "it.pieper.moneylog.money.PayeeKind" to """payees\.kind""",
-                        "it.pieper.moneylog.money.Payment" to """(recurrences|entries)\.payment""",
+                        "it.pieper.moneylog.money.Payment" to """(recurrences|entries)\.payment|money_settings\.default_payment""",
                         "it.pieper.moneylog.money.RepeatInterval" to """recurrences\.repeat_interval""",
                         "it.pieper.loglib.federation.LinkStatus" to """account_links\.status""",
                     ).forEach { (enumType, columns) ->

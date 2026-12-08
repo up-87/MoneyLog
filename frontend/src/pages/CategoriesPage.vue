@@ -6,8 +6,8 @@ import { useMoney } from '../composables/useMoney'
 import { useNotice } from '../composables/useNotice'
 import { formatDate } from '../lib/dateFormat'
 import {
-  amountText, categoryColors, categoryName, chartColor, CURRENCIES, formatMoney, parseAmount,
-  type Category, type MoneyKind, type Recurrence,
+  amountText, categoryColors, categoryName, chartColor, CURRENCIES, formatMoney, parseAmount, payments,
+  type Category, type MoneyKind, type Payment, type Recurrence,
 } from '../lib/money'
 import { vTooltip } from '../directives/tooltip'
 import CategoryForm, { type CategoryDraft } from '../components/money/CategoryForm.vue'
@@ -30,11 +30,12 @@ const { settings, categories, load, changed } = useMoney()
 
 // --- Settings ---------------------------------------------------------------------------------------
 
-const settingsForm = reactive({ currency: settings.value.currency, budget: '' })
+const settingsForm = reactive({ currency: settings.value.currency, budget: '', payment: '' as Payment | '' })
 const settingsError = ref('')
 watch(settings, value => {
   settingsForm.currency = value.currency
   settingsForm.budget = amountText(value.monthlyBudget, value.currency, locale.value)
+  settingsForm.payment = value.defaultPayment ?? ''
 }, { immediate: true })
 
 async function saveSettings() {
@@ -48,7 +49,7 @@ async function saveSettings() {
     await apiFetch('/api/money/settings', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ currency: settingsForm.currency, monthlyBudget: budget }),
+      body: JSON.stringify({ currency: settingsForm.currency, monthlyBudget: budget, defaultPayment: settingsForm.payment || null }),
     })
     notify(t('money.settingsSaved'))
     await changed()
@@ -189,7 +190,7 @@ const money = (amount: number) => formatMoney(amount, settings.value.currency, l
     <section id="settings" class="mt-8 scroll-mt-header rounded-3xl border bg-card p-5 shadow-sm sm:p-6" data-money-settings>
       <h2 class="mt-0 mb-1 text-xl font-black">{{ t('money.settings') }}</h2>
       <p class="mt-0 mb-4 text-sm text-muted-foreground">{{ t('money.settingsHint') }}</p>
-      <form class="grid gap-4 sm:grid-cols-[10rem_1fr_auto] sm:items-end" @submit.prevent="saveSettings">
+      <form class="grid gap-4 sm:grid-cols-[10rem_1fr_1fr_auto] sm:items-end" @submit.prevent="saveSettings">
         <label :class="field">{{ t('money.currency') }}
           <select v-model="settingsForm.currency" class="h-10 rounded-md border border-input bg-background px-3 text-sm font-normal" data-field="currency">
             <option v-for="currency in CURRENCIES" :key="currency" :value="currency">{{ currency }}</option>
@@ -197,6 +198,12 @@ const money = (amount: number) => formatMoney(amount, settings.value.currency, l
         </label>
         <label :class="field">{{ t('money.monthlyBudget') }}
           <Input v-model="settingsForm.budget" inputmode="decimal" :placeholder="t('money.noLimit')" class="font-normal" data-field="monthlyBudget" />
+        </label>
+        <label :class="field">{{ t('money.defaultPayment') }}
+          <select v-model="settingsForm.payment" class="h-10 rounded-md border border-input bg-background px-3 text-sm font-normal" data-field="defaultPayment">
+            <option value="">{{ t('money.entry.paymentNone') }}</option>
+            <option v-for="payment in payments" :key="payment" :value="payment">{{ t(`money.payment.${payment}`) }}</option>
+          </select>
         </label>
         <Button type="submit" data-save-settings>{{ t('save') }}</Button>
       </form>

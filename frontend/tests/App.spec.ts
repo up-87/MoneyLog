@@ -192,7 +192,7 @@ describe('App', () => {
 
     await wrapper.get('header [data-header-log]').trigger('click')
     await vi.waitFor(() => expect(wrapper.find('[data-entry-form]').exists()).toBe(true))
-    await wrapper.get('[data-entry-form]').findAll('button').find(button => button.text() === 'Cancel')!.trigger('click')
+    await wrapper.get('[data-entry-form] [data-close]').trigger('click')
     await vi.waitFor(() => expect(wrapper.find('[data-entry-form]').exists()).toBe(false))
 
     await wrapper.get('[data-mobile-navigation] [data-mobile-log]').trigger('click')

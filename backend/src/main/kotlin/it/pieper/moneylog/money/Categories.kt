@@ -21,6 +21,8 @@ data class MoneySettings(
     val currency: String = "EUR",
     /** What the account has for a month, to weigh its spending against where it logs no income. */
     val monthlyBudget: BigDecimal? = null,
+    /** How the account usually pays, what a new entry starts with. */
+    val defaultPayment: Payment? = null,
 )
 
 data class CategoryRequest(
@@ -80,9 +82,9 @@ class CategoryService(private val dsl: DSLContext) {
     @Transactional
     fun settings(userId: UUID): MoneySettings {
         ensureSetUp(userId)
-        return dsl.select(MONEY_SETTINGS.CURRENCY, MONEY_SETTINGS.MONTHLY_BUDGET).from(MONEY_SETTINGS)
+        return dsl.select(MONEY_SETTINGS.CURRENCY, MONEY_SETTINGS.MONTHLY_BUDGET, MONEY_SETTINGS.DEFAULT_PAYMENT).from(MONEY_SETTINGS)
             .where(MONEY_SETTINGS.USER_ID.eq(userId))
-            .fetchSingle { MoneySettings(it.value1()!!, it.value2()) }
+            .fetchSingle { MoneySettings(it.value1()!!, it.value2(), it.value3()) }
     }
 
     /** Changing the currency names the amounts anew; it does not convert them. */
@@ -95,10 +97,11 @@ class CategoryService(private val dsl: DSLContext) {
         dsl.update(MONEY_SETTINGS)
             .set(MONEY_SETTINGS.CURRENCY, currency)
             .set(MONEY_SETTINGS.MONTHLY_BUDGET, budget)
+            .set(MONEY_SETTINGS.DEFAULT_PAYMENT, request.defaultPayment)
             .set(MONEY_SETTINGS.UPDATED_AT, now())
             .where(MONEY_SETTINGS.USER_ID.eq(userId))
             .execute()
-        return MoneySettings(currency, budget)
+        return MoneySettings(currency, budget, request.defaultPayment)
     }
 
     @Transactional

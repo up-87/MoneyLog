@@ -113,7 +113,9 @@ class MoneySpec : FunSpec() {
             val dining = categoryId(user, "DINING")
             mockMvc.perform(put("/api/money/categories/$dining").by(user).body(mapOf("name" to "", "color" to "orange", "monthlyBudget" to 300)))
                 .andExpect(status().isOk).andExpect(jsonPath("$.name").doesNotExist())
-            mockMvc.perform(put("/api/money/settings").by(user).body(mapOf("currency" to "chf", "monthlyBudget" to 2000))).andExpect(status().isOk)
+            mockMvc.perform(put("/api/money/settings").by(user).body(mapOf("currency" to "chf", "monthlyBudget" to 2000, "defaultPayment" to "CARD")))
+                .andExpect(status().isOk).andExpect(jsonPath("$.defaultPayment").value("CARD"))
+            read(user, "/api/money/settings")["defaultPayment"].stringValue() shouldBe "CARD"
             log(user, mapOf("day" to "2026-11-01", "amount" to 40, "categoryId" to dining))
             log(user, mapOf("day" to "2026-11-10", "amount" to 60, "categoryId" to dining))
             log(user, mapOf("day" to "2026-11-11", "amount" to 25))

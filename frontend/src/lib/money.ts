@@ -17,7 +17,7 @@ export const repeatIntervals: RepeatInterval[] = ['WEEKLY', 'MONTHLY', 'QUARTERL
 export const categoryColors = ['blue', 'orange', 'aqua', 'yellow', 'magenta', 'green', 'violet', 'red', 'gray'] as const
 export type CategoryColor = typeof categoryColors[number]
 
-export interface MoneySettings { currency: string; monthlyBudget?: number | null }
+export interface MoneySettings { currency: string; monthlyBudget?: number | null; defaultPayment?: Payment | null }
 
 export interface Category {
   id: string
