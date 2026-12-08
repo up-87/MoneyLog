@@ -37,6 +37,7 @@ describe('router', () => {
     const name = (path: string) => router.resolve(path).name
     expect(name('/timeline')).toBe('timeline')
     expect(name('/overview')).toBe('overview')
+    expect(name('/insights')).toBe('insights')
     expect(name('/categories')).toBe('categories')
     expect(name('/payees')).toBe('payees')
   })

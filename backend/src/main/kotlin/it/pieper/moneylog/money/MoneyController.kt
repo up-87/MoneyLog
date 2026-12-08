@@ -26,6 +26,7 @@ class MoneyController(
     private val payees: PayeeService,
     private val entries: EntryService,
     private val overview: OverviewService,
+    private val insights: InsightsService,
 ) {
     @GetMapping("/settings")
     fun settings(@AuthenticationPrincipal jwt: Jwt) = categories.settings(jwt.userId())
@@ -127,4 +128,7 @@ class MoneyController(
         @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) from: LocalDate,
         @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) to: LocalDate,
     ) = overview.overview(jwt.userId(), from, to)
+
+    @GetMapping("/insights")
+    fun insights(@AuthenticationPrincipal jwt: Jwt) = insights.insights(jwt.userId())
 }

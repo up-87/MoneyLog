@@ -22,6 +22,7 @@ export const pages = {
   // What an account logs of its money, with texts of their own.
   timeline: () => withMoneyTexts(import('./pages/TimelinePage.vue')),
   overview: () => withMoneyTexts(import('./pages/OverviewPage.vue')),
+  insights: () => withMoneyTexts(import('./pages/InsightsPage.vue')),
   categories: () => withMoneyTexts(import('./pages/CategoriesPage.vue')),
   payees: () => withMoneyTexts(import('./pages/PayeesPage.vue')),
   // Any page opens the dialog that logs an entry.
@@ -46,6 +47,7 @@ export const routePages: Record<string, () => Promise<unknown>> = {
   profile: pages.profile,
   timeline: pages.timeline,
   overview: pages.overview,
+  insights: pages.insights,
   categories: pages.categories,
   payees: pages.payees,
 }

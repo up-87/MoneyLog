@@ -22,11 +22,11 @@ async function mountAt(path: string, managing = false) {
 describe('MobileNavigation', () => {
   afterEach(() => { i18n.global.locale.value = 'en' })
 
-  it('leads to the start page, the timeline, the overview and managing from the bottom of the screen and makes room for itself', async () => {
+  it('leads to the start page, the timeline, the overview, the insights and managing from the bottom of the screen and makes room for itself', async () => {
     i18n.global.locale.value = 'de'
     const wrapper = await mountAt('/')
 
-    expect(wrapper.findAll('[data-tab]').map(tab => tab.text())).toEqual(['Start', 'Zeitleiste', 'Übersicht', 'Verwalten'])
+    expect(wrapper.findAll('[data-tab]').map(tab => tab.text())).toEqual(['Start', 'Zeitleiste', 'Übersicht', 'Einblicke', 'Verwalten'])
     expect(wrapper.get('[aria-current="page"]').attributes('data-tab')).toBe('home')
     expect(document.documentElement.dataset.mobileNavigation).toBe('')
     wrapper.unmount()

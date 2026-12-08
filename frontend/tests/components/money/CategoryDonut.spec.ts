@@ -48,4 +48,15 @@ describe('CategoryDonut', () => {
     await wrapper.get('[data-legend="none"]').trigger('click')
     expect(wrapper.emitted('select')).toEqual([['food'], [null]])
   })
+
+  it('draws a whole ring without seams: two circles, no ends', () => {
+    const wrapper = mount(CategoryDonut, {
+      props: { currency: 'EUR', totals: [{ categoryId: 'food', amount: 100, entries: 2 }] },
+      global: { plugins: [i18n] },
+    })
+    const ring = wrapper.get('[data-slice="food"]')
+    expect(ring.attributes('fill-rule')).toBe('evenodd')
+    expect(ring.attributes('d')!.match(/M /g)).toHaveLength(2)
+    expect(ring.attributes('d')).not.toContain('L ')
+  })
 })

@@ -10,6 +10,7 @@ MoneyLog ist dein Logbuch für das Geld, das du ausgibst und einnimmst: wohin es
 - **Start** ist die erste Seite nach der Anmeldung: der laufende Monat auf einen Blick.
 - **Zeitleiste** listet deine Einträge Tag für Tag.
 - **Übersicht** zeigt, wohin dein Geld ging, nach Kategorien.
+- **Einblicke** schauen nach vorn: wohin der Monat steuert, dein Jahr Tag für Tag und deine wiederkehrenden Ausgaben.
 - **Verwalten** enthält deine Kategorien, Währung und Budget, deine wiederkehrenden Einträge und deine Empfänger.
 - **Profil** enthält deine persönlichen Angaben: Geburtsdatum, Geschlecht und Land.
 - **Einstellungen** enthält dein Konto: Benutzername, E-Mail-Adresse und Passwort.
@@ -20,6 +21,8 @@ Sprache, helle oder dunkle Darstellung, Profil und Einstellungen erreichst du ü
 [↑]
 
 Der Knopf **+** (oben rechts, auf dem Handy in der Leiste unten) trägt ein, was du ausgegeben oder eingenommen hast. Gib den Betrag ein, wähle den Tag, sag wo (ein Geschäft, ein Restaurant, ein Onlineshop, eine Person) und wähle eine Kategorie. Einen Ort, den du zum ersten Mal nennst, nimmt MoneyLog in deine Empfänger auf; beim nächsten Mal schlägt es ihn beim Tippen vor und wählt seine Kategorie für dich.
+
+Noch schneller: Tippe auf der Startseite eine Zeile wie *4,20 Bäcker* und drücke Enter. Die erste Zahl ist der Betrag, der Rest der Empfänger, mit seiner üblichen Kategorie; *+2500 Gehalt* trägt eine Einnahme ein und *gestern* den Vortag. **Mehr** öffnet das ganze Formular mit dem Getippten.
 
 Einen Eintrag, der wiederkommt, etwa die Miete oder ein Abo, trägst du einmal mit **Wiederholt sich** ein: MoneyLog schreibt die nächsten Einträge, wenn ihr Tag kommt. Unter [Kategorien](/categories#settings) siehst du deine wiederkehrenden Einträge und beendest sie.
 
@@ -43,6 +46,11 @@ Passwort vergessen? Unter „Anmelden“ lässt du dir einen Code für ein neues
 [↑]
 
 Im [Profil](/profile) gibst du auf Wunsch Geburtsdatum, Geschlecht und das Land an, in dem du lebst. Jede Änderung wird sofort gespeichert. Diese Angaben sieht nur dein Konto.
+
+## Einblicke {#insights}
+[↑]
+
+Die [Einblicke](/insights) schauen nach vorn: wohin dieser Monat steuert, aus dem bisher Ausgegebenen, dem, was wiederkehrende Einträge noch nehmen, und dem, was du sonst am Tag ausgibst, und wie viel pro Tag dir noch bleibt, um den Monat ohne Minus zu beenden. Darunter dein Jahr Tag für Tag, dunkler je mehr du ausgegeben hast, mit deinen Serien von Tagen ohne Ausgaben; welche Wochentage dich am meisten kosten; welche Kategorien sich gegenüber deinem üblichen Monat verändert haben; und was deine wiederkehrenden Ausgaben im Monat und im Jahr ausmachen.
 
 ## Kontoeinstellungen {#settings}
 [↑]

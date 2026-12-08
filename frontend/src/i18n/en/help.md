@@ -10,6 +10,7 @@ MoneyLog is your log of the money you spend and receive: where it went, on what,
 - **Home** is the first page after signing in: this month at a glance.
 - **Timeline** lists your entries day by day.
 - **Overview** shows where your money went, by category.
+- **Insights** look ahead: where the month is heading, your year day by day and your recurring spending.
 - **Manage** holds your categories, your currency and budget, your recurring entries and your payees.
 - **Profile** holds your personal details: birth date, gender and country.
 - **Settings** holds your account: username, email address and password.
@@ -20,6 +21,8 @@ The language, the light or dark appearance, the profile and the settings are in 
 [↑]
 
 The **+** button (at the top right, on a phone in the bar at the bottom) logs what you spent or received. Type the amount, choose the day, say where (a store, a restaurant, a shop online, a person) and choose a category. A place you name for the first time is added to your payees; the next time, MoneyLog offers it as you type and chooses its category for you.
+
+Faster still: on the start page, type a line such as *4.20 bakery* and press Enter. The first number is the amount, the rest the payee, with its usual category; *+2500 salary* logs income and *yesterday* the day before. **More** opens the full form with what you typed.
 
 An entry that comes again, such as the rent or a subscription, is logged once with **Repeats**: MoneyLog writes the next entries as their days come. Under [Categories](/categories#settings) you see your recurring entries and stop them.
 
@@ -43,6 +46,11 @@ Forgot your password? Under "Sign in", have a code for a new password sent to yo
 [↑]
 
 In your [profile](/profile) you can give your birth date, your gender and the country you live in, if you like. Every change is saved at once. Only your account sees these details.
+
+## Insights {#insights}
+[↑]
+
+The [insights](/insights) look ahead: where this month is heading, from what you spent, what recurring entries still take and what you usually spend a day, and how much a day is still yours to end the month without going over. Below, your year day by day, darker the more you spent, with your runs of days without spending; which weekdays cost you most; which categories changed against your usual month; and what your recurring spending comes to a month and a year.
 
 ## Account settings {#settings}
 [↑]

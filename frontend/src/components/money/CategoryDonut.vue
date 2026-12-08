@@ -51,8 +51,12 @@ function point(fraction: number, radius: number) {
 function path(start: number, end: number): string {
   const outer = R + WIDTH / 2
   const inner = R - WIDTH / 2
-  // A whole circle cannot be one arc; two halves make it.
-  if (end - start >= 0.9999) return `${path(0, 0.5)} ${path(0.5, 1)}`
+  // A whole ring has no ends: its outer and inner circle, each of two half arcs, the inner cut out
+  // (fill-rule evenodd), so no seams show where halves would meet.
+  if (end - start >= 0.9999) {
+    const circle = (radius: number) => `M ${point(0, radius)} A ${radius} ${radius} 0 1 1 ${point(0.5, radius)} A ${radius} ${radius} 0 1 1 ${point(0, radius)} Z`
+    return `${circle(outer)} ${circle(inner)}`
+  }
   const large = end - start > 0.5 ? 1 : 0
   return `M ${point(start, outer)} A ${outer} ${outer} 0 ${large} 1 ${point(end, outer)} L ${point(end, inner)} A ${inner} ${inner} 0 ${large} 0 ${point(start, inner)} Z`
 }
@@ -83,6 +87,7 @@ const activePart = computed(() => parts.value.find(part => part.key === active.v
           :key="arc.part.key"
           :d="path(arc.start, arc.end)"
           :fill="color(arc.part)"
+          fill-rule="evenodd"
           class="cursor-pointer stroke-card transition-opacity outline-none"
           stroke-width="2"
           :class="active && active !== arc.part.key ? 'opacity-35' : ''"

@@ -50,6 +50,7 @@ function tabClass(name: Section) {
           <svg v-if="section.name === 'home'" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg>
           <svg v-else-if="section.name === 'timeline'" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16"/><circle cx="5" cy="7" r="1.5"/><circle cx="5" cy="17" r="1.5"/><path d="M10 7h10M10 12h7M10 17h10"/></svg>
           <svg v-else-if="section.name === 'overview'" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9h-9Z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15Z"/></svg>
+          <svg v-else-if="section.name === 'insights'" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/></svg>
           <svg v-else-if="section.name === 'manage'" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>
           <svg v-else viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
           <span class="max-w-full truncate">{{ section.label }}</span>

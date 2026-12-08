@@ -274,6 +274,7 @@
   "termsWithdrawnNotification": "Die Nutzungsbedingungen vom {date}, denen du zugestimmt hast, wurden zurückgezogen.",
   "timelineSection": "Zeitleiste",
   "overviewSection": "Übersicht",
+  "insightsSection": "Einblicke",
   "manageSection": "Verwalten",
   "logEntry": "Eintragen",
   "namesAnd": "{first} und {last}",

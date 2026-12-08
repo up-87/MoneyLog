@@ -26,11 +26,11 @@ async function mountAt(path: string, managing = false, authenticated = true) {
 describe('AppHeader', () => {
   afterEach(() => { i18n.global.locale.value = 'en' })
 
-  it('leads to the start page, the timeline, the overview and managing; the one open stands out', async () => {
+  it('leads to the start page, the timeline, the overview, the insights and managing; the one open stands out', async () => {
     i18n.global.locale.value = 'de'
     const wrapper = await mountAt('/')
 
-    expect(wrapper.findAll('[data-nav]').map(link => link.text())).toEqual(['Start', 'Zeitleiste', 'Übersicht', 'Verwalten'])
+    expect(wrapper.findAll('[data-nav]').map(link => link.text())).toEqual(['Start', 'Zeitleiste', 'Übersicht', 'Einblicke', 'Verwalten'])
     expect(wrapper.get('[aria-current="page"]').attributes('data-nav')).toBe('home')
     expect(wrapper.get('[data-nav="home"]').classes()).toContain('bg-primary')
     expect(wrapper.get('.brand-logo').text()).toBe('MONEYLOG')

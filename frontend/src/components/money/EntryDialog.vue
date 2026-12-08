@@ -41,9 +41,9 @@ const { draft, closeEntry, settings, payees, categories, changed, load } = useMo
 const editing = computed<Entry | undefined>(() => draft.value?.entry)
 const form = reactive({
   kind: (editing.value?.kind ?? draft.value?.kind ?? 'EXPENSE') as MoneyKind,
-  amount: amountText(editing.value?.amount, settings.value.currency, locale.value),
+  amount: amountText(editing.value?.amount ?? draft.value?.amount, settings.value.currency, locale.value),
   day: editing.value?.day ?? draft.value?.day ?? todayIso(),
-  payeeName: editing.value?.payee?.name ?? payees.value.find(payee => payee.id === draft.value?.payeeId)?.name ?? '',
+  payeeName: editing.value?.payee?.name ?? payees.value.find(payee => payee.id === draft.value?.payeeId)?.name ?? draft.value?.payeeName ?? '',
   categoryId: (editing.value ? editing.value.categoryId : draft.value?.categoryId) ?? undefined as string | undefined,
   payment: (editing.value ? editing.value.payment ?? '' : settings.value.defaultPayment ?? '') as Payment | '',
   note: editing.value?.note ?? '',

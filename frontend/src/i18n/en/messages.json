@@ -274,6 +274,7 @@
   "termsWithdrawnNotification": "The terms of {date} you accepted were withdrawn.",
   "timelineSection": "Timeline",
   "overviewSection": "Overview",
+  "insightsSection": "Insights",
   "manageSection": "Manage",
   "logEntry": "Log",
   "namesAnd": "{first} and {last}",

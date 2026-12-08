@@ -9,11 +9,13 @@ import { addDays, categoryName, chartColor, chartDays, formatMoney, monthEnd, mo
 import { Button } from '../ui/button'
 import CategoryDonut from './CategoryDonut.vue'
 import SpendingBars, { type Bar } from './SpendingBars.vue'
+import QuickEntry from './QuickEntry.vue'
+import type { Forecast, Insights } from '../../lib/insights'
 
 /**
  * The start page's look at the account's money: this month's spending against what it has, by
- * category, the last seven days, budgets run over, and the latest entries, each a way into the page
- * that shows more. Logging is one tap away.
+ * category, where the month is heading, the last seven days, budgets run over, and the latest entries,
+ * each a way into the page that shows more. Logging is one line or one tap away.
  */
 const { t, locale } = useI18n()
 const { apiFetch } = useAuth()
@@ -24,6 +26,7 @@ const today = todayIso()
 const overview = ref<Overview>()
 const recent = ref<Entry[]>([])
 const week = ref<Bar[]>([])
+const forecast = ref<Forecast>()
 const loaded = ref(false)
 
 const currency = computed(() => overview.value?.currency ?? settings.value.currency)
@@ -39,6 +42,8 @@ async function loadGlance() {
       apiFetch<Timeline>(`/api/money/timeline?from=${addDays(today, -60)}&to=${today}`),
     ])
     overview.value = month
+    // The forecast is a bonus: the glance shows without it.
+    apiFetch<Insights>('/api/money/insights').then(insights => { forecast.value = insights.forecast }).catch(() => undefined)
     recent.value = latest.entries.slice(0, 6)
     week.value = chartDays(weekStart, today, latest.entries).map(day => ({
       key: day.day,
@@ -78,6 +83,8 @@ void load().catch(() => undefined)
       </div>
     </div>
 
+    <QuickEntry />
+
     <div class="grid gap-6 lg:grid-cols-[3fr_2fr]">
       <section class="grid gap-5 rounded-3xl border bg-card p-5 shadow-sm sm:p-6" data-glance-month>
         <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
@@ -97,6 +104,12 @@ void load().catch(() => undefined)
       </section>
 
       <div class="grid content-start gap-6">
+        <a v-if="forecast" href="/insights" class="grid gap-1 rounded-3xl border bg-card p-5 text-foreground no-underline shadow-sm transition hover:-translate-y-1 hover:shadow-lg" data-glance-forecast>
+          <span class="text-sm font-bold text-muted-foreground">{{ t('money.glanceForecast', { amount: money(forecast.projected) }) }}</span>
+          <strong v-if="forecast.safePerDay != null && forecast.safePerDay >= 0" class="text-2xl font-black text-primary tabular-nums">{{ t('money.glanceSafe', { amount: money(forecast.safePerDay) }) }}</strong>
+          <strong v-else-if="forecast.available != null && forecast.projected > forecast.available" class="text-2xl font-black text-destructive tabular-nums">{{ t('money.glanceOver', { amount: money(forecast.projected - forecast.available) }) }}</strong>
+          <span class="text-sm font-bold text-primary">{{ t('money.toInsights') }} →</span>
+        </a>
         <a href="/timeline?span=week" class="grid gap-3 rounded-3xl border bg-card p-5 text-foreground no-underline shadow-sm transition hover:-translate-y-1 hover:shadow-lg" data-glance-week>
           <span class="text-sm font-bold text-muted-foreground">{{ t('money.lastSevenDays') }}</span>
           <SpendingBars :bars="week" :currency="currency" compact />

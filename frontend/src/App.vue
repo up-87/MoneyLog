@@ -27,6 +27,7 @@ const TermsPage = defineAsyncComponent(pages.terms)
 const TermsAcceptance = defineAsyncComponent(pages.termsAcceptance)
 const TimelinePage = defineAsyncComponent(pages.timeline)
 const OverviewPage = defineAsyncComponent(pages.overview)
+const InsightsPage = defineAsyncComponent(pages.insights)
 const CategoriesPage = defineAsyncComponent(pages.categories)
 const PayeesPage = defineAsyncComponent(pages.payees)
 const EntryDialog = defineAsyncComponent(pages.entryDialog)
@@ -88,7 +89,7 @@ watch([isAdmin, () => route.name], ([admin, name]) => {
 })
 
 /** The pages of what an account logs: its entries, where the money went, its categories and payees. */
-const LOGGING = ['timeline', 'overview', 'categories', 'payees']
+const LOGGING = ['timeline', 'overview', 'insights', 'categories', 'payees']
 /** The dialog that logs an entry, which any page opens; it goes with the session. */
 const { draft: entryDraft, closeEntry, openEntry } = useMoney()
 watch([isAuthenticated, currentUser], () => closeEntry())
@@ -201,6 +202,7 @@ onBeforeUnmount(() => {
       <ProfilePage v-else-if="isAuthenticated && !isAdmin && route.name === 'profile'" :username="currentUser" />
       <TimelinePage v-else-if="isAuthenticated && !isAdmin && route.name === 'timeline'" />
       <OverviewPage v-else-if="isAuthenticated && !isAdmin && route.name === 'overview'" />
+      <InsightsPage v-else-if="isAuthenticated && !isAdmin && route.name === 'insights'" />
       <CategoriesPage v-else-if="isAuthenticated && !isAdmin && route.name === 'categories'" />
       <PayeesPage v-else-if="isAuthenticated && !isAdmin && route.name === 'payees'" />
       <PublicHome v-else-if="!isAuthenticated" :verify-link="verifyLink" :reset-link="resetLink" />

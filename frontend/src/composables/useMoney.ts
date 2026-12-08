@@ -3,7 +3,7 @@ import { useAuth } from './useAuth'
 import type { Category, Entry, MoneyKind, MoneySettings, Payee } from '../lib/money'
 
 /** What the entry dialog starts from: an entry to change, or what a new one begins with. */
-export type EntryDraft = { entry?: Entry; kind?: MoneyKind; day?: string; payeeId?: string; categoryId?: string; visitId?: string }
+export type EntryDraft = { entry?: Entry; kind?: MoneyKind; day?: string; amount?: number; payeeId?: string; payeeName?: string; categoryId?: string; visitId?: string }
 
 const settings = ref<MoneySettings>({ currency: 'EUR' })
 const categories = ref<Category[]>([])

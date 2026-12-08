@@ -32,6 +32,7 @@ export const router = createRouter({
     // What an account logs of its money.
     { path: '/timeline', name: 'timeline', component: RouteTarget },
     { path: '/overview', name: 'overview', component: RouteTarget },
+    { path: '/insights', name: 'insights', component: RouteTarget },
     { path: '/categories', name: 'categories', component: RouteTarget },
     { path: '/payees', name: 'payees', component: RouteTarget },
     { path: '/help', name: 'help', component: RouteTarget },
