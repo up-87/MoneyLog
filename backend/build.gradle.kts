@@ -13,7 +13,7 @@ version = "0.1.0"
 repositories {
     mavenCentral()
     // LogLib, the library shared with MediaLog. GitHub Packages wants a token with read:packages even
-    // to read: gpr.user and gpr.key in ~/.gradle/gradle.properties, or GITHUB_ACTOR and GITHUB_TOKEN.
+    // to read: gpr.user and gpr.key in ~/.gradle/gradle.properties, or GPR_USER and GPR_KEY.
     maven {
         url = uri("https://maven.pkg.github.com/up-87/LogLib")
         credentials {

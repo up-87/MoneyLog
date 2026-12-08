@@ -14,7 +14,7 @@ RUN --mount=type=secret,id=loglib-token,required=true \
     --mount=type=cache,id=moneylog-backend-build,target=/app/build,sharing=locked \
     --mount=type=cache,id=moneylog-backend-gradle,target=/app/.gradle,sharing=locked \
     --mount=type=cache,id=moneylog-backend-kotlin,target=/app/.kotlin,sharing=locked \
-    GITHUB_ACTOR=loglib GITHUB_TOKEN="$(tr -d '\r' < /run/secrets/loglib-token)" \
+    GPR_USER=loglib GPR_KEY="$(tr -d '\r' < /run/secrets/loglib-token)" \
     sh -c "sh ./gradlew bootJar --no-daemon && cp build/libs/moneylog.jar /moneylog.jar"
 
 FROM eclipse-temurin:25-jre-noble
