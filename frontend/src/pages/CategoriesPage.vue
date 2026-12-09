@@ -4,10 +4,10 @@ import { useI18n } from 'vue-i18n'
 import { useAuth } from '../composables/useAuth'
 import { useMoney } from '../composables/useMoney'
 import { useNotice } from '../composables/useNotice'
-import { formatDate } from '../lib/dateFormat'
+import { formatDate, todayIso } from '../lib/dateFormat'
 import {
-  amountText, categoryColors, categoryName, chartColor, CURRENCIES, formatMoney, parseAmount, payments,
-  type Category, type MoneyKind, type Payment, type Recurrence,
+  amountText, categoryColors, downloadEntriesCsv, categoryName, chartColor, CURRENCIES, formatMoney, parseAmount, payments,
+  type Category, type Entry, type MoneyKind, type Payment, type Recurrence,
 } from '../lib/money'
 import { vTooltip } from '../directives/tooltip'
 import CategoryForm, { type CategoryDraft } from '../components/money/CategoryForm.vue'
@@ -30,12 +30,13 @@ const { settings, categories, load, changed } = useMoney()
 
 // --- Settings ---------------------------------------------------------------------------------------
 
-const settingsForm = reactive({ currency: settings.value.currency, budget: '', payment: '' as Payment | '' })
+const settingsForm = reactive({ currency: settings.value.currency, budget: '', payment: '' as Payment | '', alerts: true })
 const settingsError = ref('')
 watch(settings, value => {
   settingsForm.currency = value.currency
   settingsForm.budget = amountText(value.monthlyBudget, value.currency, locale.value)
   settingsForm.payment = value.defaultPayment ?? ''
+  settingsForm.alerts = value.budgetAlerts ?? true
 }, { immediate: true })
 
 async function saveSettings() {
@@ -49,12 +50,26 @@ async function saveSettings() {
     await apiFetch('/api/money/settings', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ currency: settingsForm.currency, monthlyBudget: budget, defaultPayment: settingsForm.payment || null }),
+      body: JSON.stringify({ currency: settingsForm.currency, monthlyBudget: budget, defaultPayment: settingsForm.payment || null, budgetAlerts: settingsForm.alerts }),
     })
     notify(t('money.settingsSaved'))
     await changed()
   } catch (caught) {
     settingsError.value = caught instanceof Error ? caught.message : t('requestFailed')
+  }
+}
+
+/** Every entry the account has, as CSV: what the timeline downloads, for all time. */
+const exporting = ref(false)
+async function downloadAll() {
+  exporting.value = true
+  settingsError.value = ''
+  try {
+    downloadEntriesCsv(await apiFetch<Entry[]>('/api/money/entries'), categories.value, t, `moneylog-${todayIso()}.csv`)
+  } catch (caught) {
+    settingsError.value = caught instanceof Error ? caught.message : t('requestFailed')
+  } finally {
+    exporting.value = false
   }
 }
 
@@ -206,8 +221,16 @@ const money = (amount: number) => formatMoney(amount, settings.value.currency, l
           </select>
         </label>
         <Button type="submit" data-save-settings>{{ t('save') }}</Button>
+        <label class="flex items-center gap-2 text-sm font-bold sm:col-span-4">
+          <input v-model="settingsForm.alerts" type="checkbox" class="size-4 accent-(--primary)" data-field="budgetAlerts" />
+          {{ t('money.budgetAlerts') }}
+        </label>
       </form>
       <FormMessage class="mt-3" :error="settingsError" />
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-4 text-sm text-muted-foreground">
+        <span>{{ t('money.exportHint') }}</span>
+        <Button type="button" variant="outline" :disabled="exporting" data-download-all @click="downloadAll">{{ t('money.exportAll') }}</Button>
+      </div>
     </section>
 
     <FormMessage class="mt-6" :error="!editing ? error : ''" />

@@ -78,6 +78,10 @@ class MoneyController(
     @ResponseStatus(HttpStatus.CREATED)
     fun createEntry(@AuthenticationPrincipal jwt: Jwt, @RequestBody request: EntryRequest) = entries.create(jwt.userId(), request)
 
+    /** Every entry, newest first, for downloading them all. */
+    @GetMapping("/entries")
+    fun allEntries(@AuthenticationPrincipal jwt: Jwt) = entries.all(jwt.userId())
+
     @GetMapping("/entries/{id}")
     fun entry(@AuthenticationPrincipal jwt: Jwt, @PathVariable id: UUID) = entries.entry(jwt.userId(), id)
 

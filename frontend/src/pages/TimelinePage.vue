@@ -6,7 +6,7 @@ import { useAuth } from '../composables/useAuth'
 import { useMoney } from '../composables/useMoney'
 import { formatDate, todayIso } from '../lib/dateFormat'
 import {
-  addMonths, categoryName, chartColor, chartDays, entriesCsv, formatMoney, monthName, moveSpan, periodLabel, spanEnd,
+  addMonths, categoryName, chartColor, chartDays, downloadEntriesCsv, formatMoney, monthName, moveSpan, periodLabel, spanEnd,
   spanStart, sum, totalsByCategory, weekdayName, type Entry, type Span, type Timeline,
 } from '../lib/money'
 import { scrollMotion } from '../lib/scrollMotion'
@@ -178,12 +178,7 @@ function showDay(key: string) {
 }
 
 function download() {
-  const blob = new Blob(['﻿', entriesCsv(entries.value, categories.value, t)], { type: 'text/csv;charset=utf-8' })
-  const link = document.createElement('a')
-  link.href = URL.createObjectURL(blob)
-  link.download = `moneylog-${start.value}-${end.value}.csv`
-  link.click()
-  URL.revokeObjectURL(link.href)
+  downloadEntriesCsv(entries.value, categories.value, t, `moneylog-${start.value}-${end.value}.csv`)
 }
 
 const filtered = computed(() => Boolean(filter.value.kind || filter.value.category || filter.value.payee || filter.value.q.trim()))

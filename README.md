@@ -30,12 +30,20 @@ none. The main navigation holds four parts:
 - **Overview** (`/overview`): a month or a year. The spending by category as a ring; given what the
   account had (its income in the period, else its monthly budget for the period's days), the whole
   ring is that and the spending fills its share, which can be switched off. Beside it: the change
-  against the period before, the categories' budgets, the payees spent most at, the income by
+  against the period before and, for a month, against the same month a year before (once the
+  account logged that far back), the categories' budgets, the payees spent most at, the income by
   category and, for a year, month by month. A category of the ring leads to its entries.
-- **Manage** (`/categories`, `/payees`): the currency and the monthly budget; the categories of
+- **Manage** (`/categories`, `/payees`): the currency and the monthly budget, whether the bell tells
+  about budgets, and a download of every entry as CSV; the categories of
   spending and of income, renamed, recoloured, reordered, with a monthly budget of their own; the
   recurring entries; and the payees with their kind, the category their entries take, and what was
   spent there.
+
+**Budgets in the bell**: when the month's spending reaches 80 % and then 100 % of a category's
+budget or of the account's own, the bell says so, each once a month (`budget_alerts` remembers it,
+even after the notification was thrown away); a jump past both says only the second. Only the month
+going on counts, checked whenever entries are logged, changed or written by a recurrence. It can be
+switched off in Manage.
 
 **Entries** are logged in a dialog that every page opens (the **+** in the header, or in the bar at
 the bottom of phones): spent or received, the amount (typed with a decimal comma or point), the day,
@@ -81,7 +89,7 @@ names them anew, it does not convert them.
 
 API, all under `/api/money`, for the signed-in account only: `GET|PUT /settings`; `GET|POST
 /categories`, `PUT|DELETE /categories/{id}`, `PUT /categories/order`; `GET|POST /payees`,
-`PUT|DELETE /payees/{id}`; `POST /entries` (`payeeId` or `payeeName` with `payeeKind`, `repeat`,
+`PUT|DELETE /payees/{id}`; `GET /entries` (every entry, for downloading them all), `POST /entries` (`payeeId` or `payeeName` with `payeeKind`, `repeat`,
 `repeatUntil`), `GET|PUT|DELETE /entries/{id}`; `GET /recurrences`, `DELETE /recurrences/{id}`;
 `GET /timeline?from=&to=&kind=&category=&payee=&q=` (`category=none` for entries without one; at
 most a year), `GET /timeline/days`; `GET /overview?from=&to=`; `GET /visits?day=`, `GET /visits/{id}`

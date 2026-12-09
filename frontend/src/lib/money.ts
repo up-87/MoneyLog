@@ -17,7 +17,7 @@ export const repeatIntervals: RepeatInterval[] = ['WEEKLY', 'MONTHLY', 'QUARTERL
 export const categoryColors = ['blue', 'orange', 'aqua', 'yellow', 'magenta', 'green', 'violet', 'red', 'gray'] as const
 export type CategoryColor = typeof categoryColors[number]
 
-export interface MoneySettings { currency: string; monthlyBudget?: number | null; defaultPayment?: Payment | null }
+export interface MoneySettings { currency: string; monthlyBudget?: number | null; defaultPayment?: Payment | null; budgetAlerts?: boolean }
 
 export interface Category {
   id: string
@@ -98,6 +98,8 @@ export interface Overview {
   budget?: number | null
   available?: number | null
   previousSpent: number
+  /** What was spent on the same days a year before; null when nothing was logged that far back. */
+  yearAgoSpent?: number | null
   expenses: CategoryTotal[]
   incomes: CategoryTotal[]
   topPayees: { payee: PayeeRef; amount: number; entries: number }[]
@@ -313,4 +315,14 @@ export function entriesCsv(entries: Entry[], categories: Category[], t: (key: st
   ])
   const header = ['day', 'amount', 'payee', 'category', 'payment', 'note'].map(column => t(`money.csv.${column}`))
   return [header, ...rows].map(row => row.map(quote).join(';')).join('\n') + '\n'
+}
+
+/** Downloads the entries as a CSV file named [filename], with a byte order mark so spreadsheets read it as UTF-8. */
+export function downloadEntriesCsv(entries: Entry[], categories: Category[], t: (key: string) => string, filename: string) {
+  const blob = new Blob(['\ufeff', entriesCsv(entries, categories, t)], { type: 'text/csv;charset=utf-8' })
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(blob)
+  link.download = filename
+  link.click()
+  URL.revokeObjectURL(link.href)
 }

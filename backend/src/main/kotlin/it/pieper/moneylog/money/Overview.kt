@@ -42,6 +42,8 @@ data class OverviewResponse(
     val available: BigDecimal?,
     /** What was spent in the period of the same length just before. */
     val previousSpent: BigDecimal,
+    /** What was spent on the same days a year before; null when the account logged nothing that far back. */
+    val yearAgoSpent: BigDecimal?,
     val expenses: List<CategoryTotal>,
     val incomes: List<CategoryTotal>,
     val topPayees: List<PayeeTotal>,
@@ -87,6 +89,12 @@ class OverviewService(
         val previousSpent = dsl.select(DSL.coalesce(DSL.sum(ENTRIES.AMOUNT), BigDecimal.ZERO)).from(ENTRIES)
             .where(ENTRIES.USER_ID.eq(userId).and(ENTRIES.KIND.eq(MoneyKind.EXPENSE)).and(ENTRIES.DAY.between(from.minusDays(length), from.minusDays(1))))
             .fetchSingle().value1()!!
+        val firstDay = dsl.select(DSL.min(ENTRIES.DAY)).from(ENTRIES).where(ENTRIES.USER_ID.eq(userId)).fetchSingle().value1()
+        val yearAgoSpent = firstDay?.takeIf { !it.isAfter(to.minusYears(1)) }?.let {
+            dsl.select(DSL.coalesce(DSL.sum(ENTRIES.AMOUNT), BigDecimal.ZERO)).from(ENTRIES)
+                .where(ENTRIES.USER_ID.eq(userId).and(ENTRIES.KIND.eq(MoneyKind.EXPENSE)).and(ENTRIES.DAY.between(from.minusYears(1), to.minusYears(1))))
+                .fetchSingle().value1()!!.setScale(2)
+        }
 
         val topPayees = dsl.select(PAYEES.ID, PAYEES.NAME, PAYEES.KIND, DSL.sum(ENTRIES.AMOUNT), DSL.count())
             .from(ENTRIES).join(PAYEES).on(PAYEES.ID.eq(ENTRIES.PAYEE_ID))
@@ -111,6 +119,7 @@ class OverviewService(
             spent.setScale(2), income.setScale(2), budget,
             if (income.signum() > 0) income.setScale(2) else budget,
             previousSpent.setScale(2),
+            yearAgoSpent,
             expenses + unspent, incomes, topPayees, months,
         )
     }

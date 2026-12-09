@@ -88,6 +88,7 @@ class EntryService(
     private val dsl: DSLContext,
     private val categories: CategoryService,
     private val payees: PayeeService,
+    private val budgetAlerts: BudgetAlertService,
 ) {
 
     @Transactional
@@ -119,7 +120,7 @@ class EntryService(
         }
         // The first entry is written at once, even for a day still to come; the next ones as they come.
         val id = insert(userId, entry, recurrenceId)
-        catchUp(userId)
+        if (!catchUp(userId)) budgetAlerts.check(userId)
         return responses(ENTRIES.ID.eq(id)).single()
     }
 
@@ -140,6 +141,7 @@ class EntryService(
             .where(own(id, userId))
             .execute()
         if (updated != 1) throw notFound()
+        budgetAlerts.check(userId)
         return responses(ENTRIES.ID.eq(id)).single()
     }
 
@@ -166,6 +168,13 @@ class EntryService(
             condition = condition.and(DSL.lower(ENTRIES.NOTE).like(pattern, '\\').or(DSL.lower(PAYEES.NAME).like(pattern, '\\')))
         }
         return TimelineResponse(from, to, categories.settings(userId).currency, responses(condition))
+    }
+
+    /** Every entry the account has, newest first: to download them all. */
+    @Transactional
+    fun all(userId: UUID): List<EntryResponse> {
+        catchUp(userId)
+        return responses(ENTRIES.USER_ID.eq(userId))
     }
 
     /** Every day with an entry, for the calendar's marks. */
@@ -208,9 +217,11 @@ class EntryService(
 
     /**
      * Writes the entries of the account's recurrences whose days have come, up to [today]. The rows
-     * are locked, so two requests at once write each entry once.
+     * are locked, so two requests at once write each entry once. Says whether it wrote any, after
+     * which the budgets were checked.
      */
-    fun catchUp(userId: UUID, today: LocalDate = LocalDate.now()) {
+    fun catchUp(userId: UUID, today: LocalDate = LocalDate.now()): Boolean {
+        var wrote = false
         val due = dsl.selectFrom(RECURRENCES).where(RECURRENCES.USER_ID.eq(userId)).forUpdate().fetch()
         for (recurrence in due) {
             val interval = recurrence.repeatInterval!!
@@ -228,9 +239,12 @@ class EntryService(
                 occurrences++
             }
             if (occurrences != start) {
+                wrote = true
                 dsl.update(RECURRENCES).set(RECURRENCES.OCCURRENCES, occurrences).where(RECURRENCES.ID.eq(recurrence.id)).execute()
             }
         }
+        if (wrote) budgetAlerts.check(userId, today)
+        return wrote
     }
 
     private fun insert(userId: UUID, entry: Normalized, recurrenceId: UUID?): UUID {

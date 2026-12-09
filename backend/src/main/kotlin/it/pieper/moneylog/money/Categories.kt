@@ -23,6 +23,8 @@ data class MoneySettings(
     val monthlyBudget: BigDecimal? = null,
     /** How the account usually pays, what a new entry starts with. */
     val defaultPayment: Payment? = null,
+    /** Whether the bell tells when the month's spending reaches 80 % and 100 % of a budget. */
+    val budgetAlerts: Boolean = true,
 )
 
 data class CategoryRequest(
@@ -82,9 +84,9 @@ class CategoryService(private val dsl: DSLContext) {
     @Transactional
     fun settings(userId: UUID): MoneySettings {
         ensureSetUp(userId)
-        return dsl.select(MONEY_SETTINGS.CURRENCY, MONEY_SETTINGS.MONTHLY_BUDGET, MONEY_SETTINGS.DEFAULT_PAYMENT).from(MONEY_SETTINGS)
+        return dsl.select(MONEY_SETTINGS.CURRENCY, MONEY_SETTINGS.MONTHLY_BUDGET, MONEY_SETTINGS.DEFAULT_PAYMENT, MONEY_SETTINGS.BUDGET_ALERTS).from(MONEY_SETTINGS)
             .where(MONEY_SETTINGS.USER_ID.eq(userId))
-            .fetchSingle { MoneySettings(it.value1()!!, it.value2(), it.value3()) }
+            .fetchSingle { MoneySettings(it.value1()!!, it.value2(), it.value3(), it.value4()!!) }
     }
 
     /** Changing the currency names the amounts anew; it does not convert them. */
@@ -98,10 +100,11 @@ class CategoryService(private val dsl: DSLContext) {
             .set(MONEY_SETTINGS.CURRENCY, currency)
             .set(MONEY_SETTINGS.MONTHLY_BUDGET, budget)
             .set(MONEY_SETTINGS.DEFAULT_PAYMENT, request.defaultPayment)
+            .set(MONEY_SETTINGS.BUDGET_ALERTS, request.budgetAlerts)
             .set(MONEY_SETTINGS.UPDATED_AT, now())
             .where(MONEY_SETTINGS.USER_ID.eq(userId))
             .execute()
-        return MoneySettings(currency, budget, request.defaultPayment)
+        return MoneySettings(currency, budget, request.defaultPayment, request.budgetAlerts)
     }
 
     @Transactional

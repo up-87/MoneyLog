@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Button } from '@/components/ui/button'
 import TrashIcon from '../ui/icons/TrashIcon.vue'
@@ -7,11 +7,16 @@ import { useAuth } from '../../composables/useAuth'
 import { vTooltip } from '../../directives/tooltip'
 import { formatDate } from '../../lib/dateFormat'
 import { HttpError } from '../../lib/httpResponse'
+import { categoryName, monthName } from '../../lib/money'
+import { useMoney } from '../../composables/useMoney'
 
 type Notification = {
   id: string
-  type: 'TERMS_WITHDRAWN'
-  /** What it is about, e.g. the date of a withdrawn version of the terms. */
+  type: 'TERMS_WITHDRAWN' | 'BUDGET_REACHED'
+  /**
+   * What it is about: the date of a withdrawn version of the terms; for a budget, the month, the share
+   * reached and the category, none for the account's own budget (2026-12|80|<id>).
+   */
   subject?: string
   read: boolean
   createdAt: string
@@ -19,6 +24,7 @@ type Notification = {
 
 const { t, locale } = useI18n()
 const { apiFetch } = useAuth()
+const money = useMoney()
 const menu = ref<HTMLDetailsElement | null>(null)
 const notifications = ref<Notification[]>([])
 const error = ref('')
@@ -30,6 +36,8 @@ async function load() {
   try {
     notifications.value = await apiFetch<Notification[]>('/api/notifications')
     error.value = ''
+    // A budget is named by its category, which the money held for the pages knows.
+    if (notifications.value.some(item => item.type === 'BUDGET_REACHED')) await money.load().catch(() => undefined)
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : t('requestFailed')
   }
@@ -62,6 +70,17 @@ async function dismissAll() {
     dismissing.value = false
   }
 }
+
+/** A budget notification's text and the month's overview it leads to. */
+function budget(notification: Notification) {
+  const [month = '', share = '', categoryId = ''] = (notification.subject ?? '').split('|')
+  const values = { month: monthName(`${month}-01`, locale.value), category: categoryId ? categoryName(money.categoryById.value.get(categoryId), t) : '' }
+  const key = `budget${share === '100' ? 'Over' : 'Near'}${categoryId ? 'Category' : ''}Notification`
+  return { text: t(key, values), href: `/overview?span=month&day=${month}-01` }
+}
+
+// Logging an entry may reach a budget: the bell looks at once rather than at its next round.
+watch(money.version, () => { void load() })
 
 function closeOnOutsideClick(event: PointerEvent) {
   if (menu.value?.open && !menu.value.contains(event.target as Node)) menu.value.removeAttribute('open')
@@ -109,6 +128,7 @@ onBeforeUnmount(() => {
       <p v-if="notifications.length === 0" class="mb-1 px-1 text-sm text-muted-foreground">{{ t('noNotifications') }}</p>
       <article v-for="notification in notifications" :key="notification.id" class="mt-2 rounded-xl bg-muted p-3">
         <a v-if="notification.type === 'TERMS_WITHDRAWN'" href="/nutzungsbedingungen" class="block text-sm hover:underline" data-terms-withdrawn @click="menu?.removeAttribute('open')">{{ t('termsWithdrawnNotification', { date: formatDate(notification.subject ?? '', 'DAY', locale) }) }}</a>
+        <a v-else-if="notification.type === 'BUDGET_REACHED'" :href="budget(notification).href" class="block text-sm hover:underline" data-budget-reached @click="menu?.removeAttribute('open')">{{ budget(notification).text }}</a>
       </article>
     </div>
   </details>

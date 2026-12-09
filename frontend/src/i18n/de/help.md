@@ -33,9 +33,9 @@ Klick auf einen Eintrag in der [Zeitleiste](/timeline), um ihn zu ändern oder z
 ## Wohin dein Geld ging {#overview-page}
 [↑]
 
-Die [Übersicht](/overview) zeigt einen Monat oder ein Jahr: deine Ausgaben nach Kategorien als Ring, daneben deine Einnahmen. Hast du Einnahmen eingetragen, ist der ganze Ring diese Einnahmen, und die Ausgaben füllen ihren Anteil; ohne Einnahmen tritt dein Monatsbudget an ihre Stelle. Klick auf eine Kategorie, um ihre Einträge zu sehen. Kategorien mit Budget zeigen, wie viel davon verbraucht ist, und darunter stehen die Empfänger, bei denen du am meisten ausgegeben hast.
+Die [Übersicht](/overview) zeigt einen Monat oder ein Jahr: deine Ausgaben nach Kategorien als Ring, daneben deine Einnahmen. Hast du Einnahmen eingetragen, ist der ganze Ring diese Einnahmen, und die Ausgaben füllen ihren Anteil; ohne Einnahmen tritt dein Monatsbudget an ihre Stelle. Klick auf eine Kategorie, um ihre Einträge zu sehen. Kategorien mit Budget zeigen, wie viel davon verbraucht ist, und darunter stehen die Empfänger, bei denen du am meisten ausgegeben hast. Ein Monat wird außerdem mit demselben Monat ein Jahr davor verglichen.
 
-Unter [Kategorien](/categories) legst du Währung und Monatsbudget fest, benennst und färbst Kategorien um, gibst ihnen ein eigenes Budget und legst neue an.
+Unter [Kategorien](/categories) legst du Währung und Monatsbudget fest, benennst und färbst Kategorien um, gibst ihnen ein eigenes Budget und legst neue an. Wenn ein Budget des Monats zu 80 % ausgegeben ist und wenn es aufgebraucht ist, sagt dir das die Glocke; abschalten lässt sich das dort. **Alle Einträge herunterladen** gibt dir alles, was du je eingetragen hast, als eine CSV-Datei.
 
 ## Konto anlegen und anmelden {#account}
 [↑]

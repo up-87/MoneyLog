@@ -106,6 +106,9 @@ class MoneySpec : FunSpec() {
             read(user, "/api/money/timeline?from=2026-10-01&to=2026-11-30&q=pizz")["entries"].size() shouldBe 1
             read(user, "/api/money/timeline?from=2026-10-01&to=2026-11-30&category=none")["entries"].size() shouldBe 1
             read(user, "/api/money/timeline/days")["days"].size() shouldBe 3
+            // Every entry, beyond any period, for downloading them all.
+            read(user, "/api/money/entries").size() shouldBe 3
+            read(account(), "/api/money/entries").size() shouldBe 0
         }
 
         test("the overview sums the spending by category and weighs it against income, else the budget") {
@@ -129,6 +132,10 @@ class MoneySpec : FunSpec() {
             overview["expenses"][0]["categoryId"].stringValue() shouldBe dining
             overview["expenses"][0]["budget"].decimalValue().compareTo(BigDecimal(300)) shouldBe 0
             overview["expenses"][1]["categoryId"].isNull shouldBe true
+            // Nothing logged a year before: no comparison, rather than a zero.
+            overview["yearAgoSpent"].isNull shouldBe true
+            log(user, mapOf("day" to "2025-11-20", "amount" to 80))
+            read(user, "/api/money/overview?from=2026-11-01&to=2026-11-30")["yearAgoSpent"].decimalValue().compareTo(BigDecimal(80)) shouldBe 0
 
             log(user, mapOf("day" to "2026-11-25", "amount" to 3100, "kind" to "INCOME"))
             read(user, "/api/money/overview?from=2026-11-01&to=2026-11-30")["available"].decimalValue().compareTo(BigDecimal(3100)) shouldBe 0

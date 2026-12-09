@@ -50,6 +50,11 @@ const change = computed(() => {
   if (!overview.value?.previousSpent) return undefined
   return (overview.value.spent - overview.value.previousSpent) / overview.value.previousSpent
 })
+/** Against the same month a year before, which the month before cannot show: a season, a yearly bill. */
+const yearChange = computed(() => {
+  if (span.value !== 'month' || !overview.value?.yearAgoSpent) return undefined
+  return (overview.value.spent - overview.value.yearAgoSpent) / overview.value.yearAgoSpent
+})
 const budgets = computed(() => (overview.value?.expenses ?? []).filter(total => total.budget && total.categoryId))
 const maxMonth = computed(() => Math.max(...(overview.value?.months ?? []).flatMap(month => [month.spent, month.income]), 0))
 const incomeTotal = computed(() => sum((overview.value?.incomes ?? []).map(total => total.amount)))
@@ -124,6 +129,9 @@ void load().catch(() => undefined)
           <strong class="text-3xl font-black tabular-nums" data-overview-spent>{{ money(overview.spent) }}</strong>
           <span v-if="change != null" class="text-sm tabular-nums" data-overview-change>
             {{ t(change > 0 ? 'money.moreThanBefore' : 'money.lessThanBefore', { share: percent(Math.abs(change)) }) }}
+          </span>
+          <span v-if="yearChange != null" class="text-sm tabular-nums" data-overview-year-change>
+            {{ t(yearChange > 0 ? 'money.moreThanYearAgo' : 'money.lessThanYearAgo', { share: percent(Math.abs(yearChange)) }) }}
           </span>
         </div>
         <div class="grid content-start gap-1 rounded-3xl border bg-card p-5 shadow-sm">

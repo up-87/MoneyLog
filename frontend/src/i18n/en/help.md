@@ -33,9 +33,9 @@ Click an entry in the [timeline](/timeline) to change or delete it. The timeline
 ## Where your money went {#overview-page}
 [↑]
 
-The [overview](/overview) shows a month or a year: your spending by category as a ring, with what you received beside it. Where you logged income, the whole ring is that income and the spending fills its share; without income, your monthly budget takes its place. Click a category to see its entries. Categories with a budget show how much of it is used, and the payees you spent most at are listed below.
+The [overview](/overview) shows a month or a year: your spending by category as a ring, with what you received beside it. Where you logged income, the whole ring is that income and the spending fills its share; without income, your monthly budget takes its place. Click a category to see its entries. Categories with a budget show how much of it is used, and the payees you spent most at are listed below. A month is also compared with the same month a year before.
 
-In [Categories](/categories) you set your currency and monthly budget, rename and recolour categories, give them a budget of their own and add new ones.
+In [Categories](/categories) you set your currency and monthly budget, rename and recolour categories, give them a budget of their own and add new ones. When a budget of the month is 80 % spent, and when it is used up, the bell tells you; you can switch that off there. **Download all entries** gives you everything you ever logged as one CSV file.
 
 ## Creating an account and signing in {#account}
 [↑]

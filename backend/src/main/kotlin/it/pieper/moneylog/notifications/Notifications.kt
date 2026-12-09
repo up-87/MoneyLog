@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 import java.time.LocalDate
 import java.time.OffsetDateTime
+import java.time.YearMonth
 import java.time.ZoneOffset
 import java.util.UUID
 
@@ -23,6 +24,11 @@ import java.util.UUID
 enum class NotificationType {
     /** A version of the terms the account accepted was withdrawn before it came into force; [NotificationResponse.subject] is its date. */
     TERMS_WITHDRAWN,
+    /**
+     * The month's spending reached a share of a budget; [NotificationResponse.subject] is the month, the
+     * share (80 or 100) and the category's id, empty for the account's own budget: `2026-12|80|<id>`.
+     */
+    BUDGET_REACHED,
 }
 
 data class NotificationResponse(
@@ -61,6 +67,10 @@ class NotificationService(private val dsl: DSLContext) {
     /** Tells each account in [userIds] that the version of the terms of [version] it accepted was withdrawn before coming into force. */
     fun termsWithdrawn(userIds: Collection<UUID>, version: LocalDate) =
         userIds.forEach { insert(it, NotificationType.TERMS_WITHDRAWN, version.toString()) }
+
+    /** Tells the account that its spending of [month] reached [level] % of a category's budget, or of its own without [categoryId]. */
+    fun budgetReached(userId: UUID, month: YearMonth, level: Int, categoryId: UUID?) =
+        insert(userId, NotificationType.BUDGET_REACHED, "$month|$level|${categoryId ?: ""}")
 
     private fun insert(userId: UUID, type: NotificationType, subject: String?) {
         dsl.insertInto(NOTIFICATIONS)
