@@ -37,6 +37,8 @@ The [overview](/overview) shows a month or a year: your spending by category as 
 
 In [Categories](/categories) you set your currency and monthly budget, rename and recolour categories, give them a budget of their own and add new ones. When a budget of the month is 80 % spent, and when it is used up, the bell tells you; you can switch that off there. **Download all entries** gives you everything you ever logged as one CSV file.
 
+Under [Import](/import) you bring in a CSV file from DKB's online banking (account, Tagesgeld or Visa card): each row is offered as an entry, with the payee and category it most likely is, to check before importing. Transfers between your own accounts and cash withdrawals are not chosen. Rows imported once are left out the next time, so overlapping statements do no harm. The file is read in your browser and goes nowhere.
+
 ## Creating an account and signing in {#account}
 [↑]
 

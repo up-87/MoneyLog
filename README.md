@@ -33,11 +33,22 @@ none. The main navigation holds four parts:
   against the period before and, for a month, against the same month a year before (once the
   account logged that far back), the categories' budgets, the payees spent most at, the income by
   category and, for a year, month by month. A category of the ring leads to its entries.
-- **Manage** (`/categories`, `/payees`): the currency and the monthly budget, whether the bell tells
+- **Manage** (`/categories`, `/payees`, `/import`): the currency and the monthly budget, whether the bell tells
   about budgets, and a download of every entry as CSV; the categories of
   spending and of income, renamed, recoloured, reordered, with a monthly budget of their own; the
-  recurring entries; and the payees with their kind, the category their entries take, and what was
-  spent there.
+  recurring entries; the payees with their kind, the category their entries take, and what was
+  spent there; and importing a bank statement.
+
+**Importing a bank statement** (`/import`) reads DKB's CSV files in the browser
+(`lib/bankImport.ts`): the current online banking's Girokonto, Tagesgeld and Visa card, and the old
+portal's Girokonto and Visa card, in UTF-8 or Latin-1. Rows not yet booked are left out. Each row
+becomes an entry to check: spent or received by its sign, a card payment on the day of the purchase
+its purpose names, the payee one of the account's whose name the bank's holds as a word (else the
+shop's name before the town, or where a PayPal payment was made), with that payee's category, and
+the purpose as the note. Rows that look like moving money between one's own accounts or taking out
+cash are not chosen. Only the chosen entries are sent, each with a fingerprint of its row (SHA-256
+of the account, day, amount, counterparty, purpose and its count among alike rows), kept as
+`entries.import_ref`: a row imported once is left out of every later file.
 
 **Budgets in the bell**: when the month's spending reaches 80 % and then 100 % of a category's
 budget or of the account's own, the bell says so, each once a month (`budget_alerts` remembers it,
@@ -89,13 +100,15 @@ names them anew, it does not convert them.
 
 API, all under `/api/money`, for the signed-in account only: `GET|PUT /settings`; `GET|POST
 /categories`, `PUT|DELETE /categories/{id}`, `PUT /categories/order`; `GET|POST /payees`,
-`PUT|DELETE /payees/{id}`; `GET /entries` (every entry, for downloading them all), `POST /entries` (`payeeId` or `payeeName` with `payeeKind`, `repeat`,
+`PUT|DELETE /payees/{id}`; `GET /entries` (every entry, for downloading them all), `POST /entries/import` (rows with their
+`ref` and `entry`; those known are left out), `POST /entries/import/known` (which `refs` were
+imported), `POST /entries` (`payeeId` or `payeeName` with `payeeKind`, `repeat`,
 `repeatUntil`), `GET|PUT|DELETE /entries/{id}`; `GET /recurrences`, `DELETE /recurrences/{id}`;
 `GET /timeline?from=&to=&kind=&category=&payee=&q=` (`category=none` for entries without one; at
 most a year), `GET /timeline/days`; `GET /overview?from=&to=`; `GET /visits?day=`, `GET /visits/{id}`
 (the account's visits in PlaceLog).
 
-Not there yet: importing bank statements, several currencies at once, accounts and transfers between
+Not there yet: importing other banks' statements, several currencies at once, accounts and transfers between
 them, splitting an entry over categories (a receipt's lines are not read: reading them reliably would
 need a vision model, and photos must not leave the operator's machines), shared expenses with other
 people.

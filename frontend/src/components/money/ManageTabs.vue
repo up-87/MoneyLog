@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 
-/** The parts of managing the money, side by side: the categories (with the settings) and the payees. */
-defineProps<{ current: 'categories' | 'payees' }>()
+/** The parts of managing the money, side by side: the categories (with the settings), the payees and importing a bank statement. */
+defineProps<{ current: 'categories' | 'payees' | 'import' }>()
 const { t } = useI18n()
 const tabs = [
   { name: 'categories', path: '/categories', label: 'money.categories' },
   { name: 'payees', path: '/payees', label: 'money.payees' },
+  { name: 'import', path: '/import', label: 'money.import.tab' },
 ] as const
 </script>
 

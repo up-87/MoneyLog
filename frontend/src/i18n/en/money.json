@@ -299,5 +299,23 @@
   "swipe": {
     "delete": "Delete",
     "again": "Again today"
+  },
+  "import": {
+    "tab": "Import",
+    "title": "Import a bank statement",
+    "hint": "Choose a CSV file exported from your bank, so far DKB's: every row becomes an entry, with the payee and category it most likely is, for you to check. The file is read here in your browser; only the entries you import are saved. Rows imported before are left out, so a statement covering the same days again does no harm.",
+    "file": "CSV file from DKB (account, Tagesgeld or Visa card)",
+    "howTo": "In DKB's online banking, open the account or card, choose the period under Umsätze and download it as CSV (the download icon).",
+    "currency": "DKB's amounts are in EUR, but your amounts are in {currency}: they would be imported as they are, not converted.",
+    "unknownFile": "This is not a statement MoneyLog can read. It reads DKB's CSV files of an account, Tagesgeld or Visa card.",
+    "summary": "{rows} rows, {fresh} new",
+    "pending": "one not yet booked, left out | {count} not yet booked, left out",
+    "nothingNew": "Every row of this file was imported before.",
+    "selectAll": "Choose all",
+    "selectNone": "Choose none",
+    "choose": "Import this row",
+    "transfer": "Looks like a transfer or cash, not chosen",
+    "submit": "Import one entry | Import {count} entries",
+    "done": "One entry imported. | {count} entries imported."
   }
 }

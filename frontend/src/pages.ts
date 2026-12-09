@@ -25,6 +25,7 @@ export const pages = {
   insights: () => withMoneyTexts(import('./pages/InsightsPage.vue')),
   categories: () => withMoneyTexts(import('./pages/CategoriesPage.vue')),
   payees: () => withMoneyTexts(import('./pages/PayeesPage.vue')),
+  import: () => withMoneyTexts(import('./pages/ImportPage.vue')),
   // Any page opens the dialog that logs an entry.
   entryDialog: () => withMoneyTexts(import('./components/money/EntryDialog.vue')),
   terms: () => import('./pages/TermsPage.vue'),
@@ -50,4 +51,5 @@ export const routePages: Record<string, () => Promise<unknown>> = {
   insights: pages.insights,
   categories: pages.categories,
   payees: pages.payees,
+  import: pages.import,
 }

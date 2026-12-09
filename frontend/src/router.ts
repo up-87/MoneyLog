@@ -35,6 +35,7 @@ export const router = createRouter({
     { path: '/insights', name: 'insights', component: RouteTarget },
     { path: '/categories', name: 'categories', component: RouteTarget },
     { path: '/payees', name: 'payees', component: RouteTarget },
+    { path: '/import', name: 'import', component: RouteTarget },
     { path: '/help', name: 'help', component: RouteTarget },
     { path: '/impressum', name: 'legal', component: RouteTarget },
     { path: '/nutzungsbedingungen', name: 'terms', component: RouteTarget },

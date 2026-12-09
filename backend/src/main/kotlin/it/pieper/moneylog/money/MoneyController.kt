@@ -82,6 +82,14 @@ class MoneyController(
     @GetMapping("/entries")
     fun allEntries(@AuthenticationPrincipal jwt: Jwt) = entries.all(jwt.userId())
 
+    /** Rows of a bank statement, as entries; rows imported before are left out. */
+    @PostMapping("/entries/import")
+    fun importEntries(@AuthenticationPrincipal jwt: Jwt, @RequestBody request: ImportRequest) = entries.importRows(jwt.userId(), request)
+
+    /** Which of the rows of a bank statement were imported before, by their fingerprints. */
+    @PostMapping("/entries/import/known")
+    fun knownImports(@AuthenticationPrincipal jwt: Jwt, @RequestBody request: KnownRequest) = mapOf("refs" to entries.known(jwt.userId(), request.refs))
+
     @GetMapping("/entries/{id}")
     fun entry(@AuthenticationPrincipal jwt: Jwt, @PathVariable id: UUID) = entries.entry(jwt.userId(), id)
 

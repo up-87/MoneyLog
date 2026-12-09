@@ -37,6 +37,8 @@ Die [Übersicht](/overview) zeigt einen Monat oder ein Jahr: deine Ausgaben nach
 
 Unter [Kategorien](/categories) legst du Währung und Monatsbudget fest, benennst und färbst Kategorien um, gibst ihnen ein eigenes Budget und legst neue an. Wenn ein Budget des Monats zu 80 % ausgegeben ist und wenn es aufgebraucht ist, sagt dir das die Glocke; abschalten lässt sich das dort. **Alle Einträge herunterladen** gibt dir alles, was du je eingetragen hast, als eine CSV-Datei.
 
+Unter [Import](/import) holst du eine CSV-Datei aus dem Online-Banking der DKB herein (Konto, Tagesgeld oder Visa-Karte): Jede Zeile wird dir als Eintrag angeboten, mit dem Empfänger und der Kategorie, die am wahrscheinlichsten passen, zum Prüfen vor dem Import. Umbuchungen zwischen deinen eigenen Konten und Bargeldabhebungen sind nicht gewählt. Einmal importierte Zeilen bleiben beim nächsten Mal außen vor, überlappende Auszüge schaden also nicht. Die Datei wird in deinem Browser gelesen und geht nirgendwohin.
+
 ## Konto anlegen und anmelden {#account}
 [↑]
 

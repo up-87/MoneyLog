@@ -30,6 +30,7 @@ const OverviewPage = defineAsyncComponent(pages.overview)
 const InsightsPage = defineAsyncComponent(pages.insights)
 const CategoriesPage = defineAsyncComponent(pages.categories)
 const PayeesPage = defineAsyncComponent(pages.payees)
+const ImportPage = defineAsyncComponent(pages.import)
 const EntryDialog = defineAsyncComponent(pages.entryDialog)
 const UndoBar = defineAsyncComponent(() => import('./components/money/UndoBar.vue'))
 
@@ -90,7 +91,7 @@ watch([isAdmin, () => route.name], ([admin, name]) => {
 })
 
 /** The pages of what an account logs: its entries, where the money went, its categories and payees. */
-const LOGGING = ['timeline', 'overview', 'insights', 'categories', 'payees']
+const LOGGING = ['timeline', 'overview', 'insights', 'categories', 'payees', 'import']
 /** The dialog that logs an entry, which any page opens; it goes with the session. */
 const { draft: entryDraft, closeEntry, openEntry } = useMoney()
 watch([isAuthenticated, currentUser], () => closeEntry())
@@ -213,6 +214,7 @@ onBeforeUnmount(() => {
       <InsightsPage v-else-if="isAuthenticated && !isAdmin && route.name === 'insights'" />
       <CategoriesPage v-else-if="isAuthenticated && !isAdmin && route.name === 'categories'" />
       <PayeesPage v-else-if="isAuthenticated && !isAdmin && route.name === 'payees'" />
+      <ImportPage v-else-if="isAuthenticated && !isAdmin && route.name === 'import'" />
       <PublicHome v-else-if="!isAuthenticated" :verify-link="verifyLink" :reset-link="resetLink" />
       <DashboardPage v-else :username="currentUser" :managing="isAdmin" :staff="isStaff" />
     </div>

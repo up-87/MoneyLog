@@ -38,6 +38,16 @@ data class EntryRequest(
     val visitId: UUID? = null,
 )
 
+/** A row of a bank statement to import: its fingerprint, and the entry it becomes. */
+data class ImportRow(val ref: String = "", val entry: EntryRequest = EntryRequest())
+
+data class ImportRequest(val rows: List<ImportRow> = emptyList())
+
+/** How many rows became entries, and how many were imported before and were left out. */
+data class ImportResult(val imported: Int, val known: Int)
+
+data class KnownRequest(val refs: List<String> = emptyList())
+
 data class PayeeRef(val id: UUID, val name: String, val kind: PayeeKind)
 
 data class EntryResponse(
@@ -170,6 +180,37 @@ class EntryService(
         return TimelineResponse(from, to, categories.settings(userId).currency, responses(condition))
     }
 
+    /**
+     * Imports the rows of a bank statement as entries, leaving out those imported before (by their
+     * fingerprint), all at once or none. The budgets are checked once, after all.
+     */
+    @Transactional
+    fun importRows(userId: UUID, request: ImportRequest): ImportResult {
+        categories.ensureSetUp(userId)
+        require(request.rows.size <= MAX_IMPORT) { "Import at most 5000 rows at a time." }
+        request.rows.forEach { require(it.ref.matches(REF)) { "An imported row needs its fingerprint." } }
+        val known = known(userId, request.rows.map(ImportRow::ref)).toMutableSet()
+        var imported = 0
+        for (row in request.rows) {
+            if (!known.add(row.ref)) continue
+            require(row.entry.repeat == null) { "An imported entry does not repeat." }
+            insert(userId, normalize(userId, row.entry), null, row.ref)
+            imported++
+        }
+        if (imported > 0) budgetAlerts.check(userId)
+        return ImportResult(imported, request.rows.size - imported)
+    }
+
+    /** Which of the fingerprints [refs] belong to rows the account imported already. */
+    @Transactional(readOnly = true)
+    fun known(userId: UUID, refs: List<String>): Set<String> {
+        require(refs.size <= MAX_IMPORT) { "Ask for at most 5000 rows at a time." }
+        if (refs.isEmpty()) return emptySet()
+        return dsl.select(ENTRIES.IMPORT_REF).from(ENTRIES)
+            .where(ENTRIES.USER_ID.eq(userId).and(ENTRIES.IMPORT_REF.`in`(refs.distinct())))
+            .fetchSet(ENTRIES.IMPORT_REF).filterNotNull().toSet()
+    }
+
     /** Every entry the account has, newest first: to download them all. */
     @Transactional
     fun all(userId: UUID): List<EntryResponse> {
@@ -247,7 +288,7 @@ class EntryService(
         return wrote
     }
 
-    private fun insert(userId: UUID, entry: Normalized, recurrenceId: UUID?): UUID {
+    private fun insert(userId: UUID, entry: Normalized, recurrenceId: UUID?, importRef: String? = null): UUID {
         val id = UUID.randomUUID()
         val now = now()
         dsl.insertInto(ENTRIES)
@@ -262,6 +303,7 @@ class EntryService(
             .set(ENTRIES.NOTE, entry.note)
             .set(ENTRIES.RECURRENCE_ID, recurrenceId)
             .set(ENTRIES.VISIT_ID, entry.visitId)
+            .set(ENTRIES.IMPORT_REF, importRef)
             .set(ENTRIES.CREATED_AT, now)
             .set(ENTRIES.UPDATED_AT, now)
             .execute()
@@ -319,6 +361,12 @@ class EntryService(
     companion object {
         /** The most entries one recurrence writes at once, e.g. a weekly one begun long ago. */
         const val MAX_CATCH_UP = 520
+
+        /** The most rows of a bank statement imported at once: a few years of an account. */
+        const val MAX_IMPORT = 5000
+
+        /** A row's fingerprint: the hex of a hash. */
+        private val REF = Regex("^[0-9a-f]{16,64}$")
 
         /** At most a little over a year at a time. */
         fun validPeriod(from: LocalDate, to: LocalDate) {

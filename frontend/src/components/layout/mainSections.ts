@@ -24,7 +24,7 @@ export function mainSections(t: (key: string) => string, managing?: boolean): Ma
   ]
 }
 
-/** The section a route belongs to: the categories and the payees to managing them. */
+/** The section a route belongs to: the categories, the payees and the import to managing them. */
 export function sectionOf(routeName: string): string {
-  return ['categories', 'payees'].includes(routeName) ? 'manage' : routeName
+  return ['categories', 'payees', 'import'].includes(routeName) ? 'manage' : routeName
 }
