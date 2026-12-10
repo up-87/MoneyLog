@@ -34,7 +34,8 @@ describe('LegalPage', () => {
     expect(wrapper.text()).toContain('Host GmbH, Hostweg 2, 54321 Hoststadt')
     expect(wrapper.text()).not.toContain('versandt über')
     expect(wrapper.text()).toContain('MONEYLOG_REFRESH')
-    expect(wrapper.text()).toContain('Die drei Apps teilen sich ein Konto')
+    expect(wrapper.text()).toContain('PLAYLOG_REFRESH')
+    expect(wrapper.text()).toContain('Die vier Apps teilen sich ein Konto')
     expect(wrapper.get('a[href^="mailto:"]').attributes('href')).toBe('mailto:kontakt@example.test')
 
     i18n.global.locale.value = 'en'
@@ -42,7 +43,7 @@ describe('LegalPage', () => {
     // The same anchors, so links to the privacy policy work in both languages.
     expect(wrapper.get('#datenschutz').text()).toBe('Privacy Policy')
     expect(wrapper.text()).toContain('the German version prevails')
-    expect(wrapper.text()).toContain('The three apps share one account')
+    expect(wrapper.text()).toContain('The four apps share one account')
   })
 
   it('says what is not given yet', async () => {
