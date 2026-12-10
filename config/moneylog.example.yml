@@ -24,7 +24,7 @@ spring.datasource:
 moneylog.secrets:
   key: ""
 
-# The federation: the other Log apps of the same operator (MediaLog, PlaceLog), with which this
+# The federation: the other Log apps of the same operator (MediaLog, PlaceLog, PlayLog), with which this
 # MoneyLog shares its accounts. Every account exists in all of them, with the same name, address
 # and password (see "Federation" in the README). The backends talk on an internal port in the
 # Docker network "logapps" (docker-compose.peer.yml); that port is never public. Every app has the
@@ -48,6 +48,9 @@ moneylog.federation:
   #   - name: PlaceLog
   #     url: http://placelog-backend:9081
   #     public-url: https://placelog.example.com
+  #   - name: PlayLog
+  #     url: http://playlog-backend:9083
+  #     public-url: https://playlog.example.com
 
 # --- Read until MoneyLog is set up ---------------------------------------------------------------
 

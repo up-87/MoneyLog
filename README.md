@@ -628,7 +628,7 @@ everyone, so all its visitors share one limit. For HTTPS the frontend's nginx an
 
 #### Federation
 
-The Log apps of the same operator (MediaLog, PlaceLog, MoneyLog) share their accounts: **every
+The Log apps of the same operator (MediaLog, PlaceLog, MoneyLog, PlayLog) share their accounts: **every
 account exists in every app**, with the same id, name, address, password, language and profile.
 Registering in any app makes the account in the others once its address is confirmed; a change in
 one goes to the others; deleting an account, by its owner or a moderator, deletes it everywhere.
@@ -673,6 +673,9 @@ moneylog.federation:
     - name: PlaceLog
       url: http://placelog-backend:9081
       public-url: https://placelog.example.com
+    - name: PlayLog
+      url: http://playlog-backend:9083
+      public-url: https://playlog.example.com
 ```
 
 Then start each stack with the extra file:
