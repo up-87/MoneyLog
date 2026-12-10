@@ -3,7 +3,7 @@ import { useAuth } from './useAuth'
 import { useMoney } from './useMoney'
 import { buzz, useUndo } from './useUndo'
 import { todayIso } from '../lib/dateFormat'
-import { formatMoney, type Entry, type MoneyKind, type Payment } from '../lib/money'
+import { formatMoney, outgoing, type Entry, type MoneyKind, type Payment } from '../lib/money'
 
 /** What logging needs of an entry. */
 export interface NewEntry {
@@ -41,7 +41,7 @@ export function useEntryActions() {
     buzz()
     const amount = formatMoney(entry.amount, settings.value.currency, locale.value)
     offer(
-      t(entry.kind === 'EXPENSE' ? 'money.loggedWhat' : 'money.receivedWhat', { what: what ?? created.payee?.name ?? '', amount }).trim(),
+      t(outgoing(entry.kind) ? 'money.loggedWhat' : 'money.receivedWhat', { what: what ?? created.payee?.name ?? '', amount }).trim(),
       async () => {
         await apiFetch(`/api/money/entries/${created.id}`, { method: 'DELETE' }).catch(() => undefined)
         await changed()

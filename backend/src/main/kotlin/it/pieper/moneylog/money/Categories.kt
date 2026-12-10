@@ -116,6 +116,7 @@ class CategoryService(private val dsl: DSLContext) {
     @Transactional
     fun create(userId: UUID, request: CategoryRequest): CategoryResponse {
         ensureSetUp(userId)
+        require(request.kind.categorized) { "Only spending and income have categories." }
         val name = validName(userId, request.kind, request.name, null)
         val position = dsl.select(DSL.coalesce(DSL.max(CATEGORIES.POSITION), -1)).from(CATEGORIES)
             .where(CATEGORIES.USER_ID.eq(userId)).fetchSingle().value1()!! + 1

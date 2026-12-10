@@ -37,7 +37,9 @@ The [overview](/overview) shows a month or a year: your spending by category as 
 
 In [Categories](/categories) you set your currency and monthly budget, rename and recolour categories, give them a budget of their own and add new ones. When a budget of the month is 80 % spent, and when it is used up, the bell tells you; you can switch that off there. **Download all entries** gives you everything you ever logged as one CSV file.
 
-Under [Import](/import) you bring in a CSV file from DKB's online banking (account, Tagesgeld or Visa card): each row is offered as an entry, with the payee and category it most likely is, to check before importing. Transfers between your own accounts and cash withdrawals are not chosen. Rows imported once are left out the next time, so overlapping statements do no harm. The file is read in your browser and goes nowhere.
+Under [Import](/import) you bring in a statement from your bank: DKB's CSV, a CAMT.053 file (which many banks offer), or any other bank's CSV, whose columns you name once and MoneyLog remembers. Each row is offered as an entry, with the payee, category and kind it most likely is, to check before importing. Transfers between your own accounts and cash withdrawals are not chosen. Rows imported once are left out the next time, so overlapping statements do no harm. The file is read in your browser and goes nowhere.
+
+Money you put aside, into a savings account, a depot or a savings plan, is neither spent nor received: log it as **Put aside**, and money you take back from there as **Taken back**. Such entries have no category; the payee says where the money went. The overview shows how much you put aside, and what is still yours a day leaves it out. Shares are not followed one by one: log what goes to the depot and comes back, and dividends as income.
 
 ## Creating an account and signing in {#account}
 [↑]

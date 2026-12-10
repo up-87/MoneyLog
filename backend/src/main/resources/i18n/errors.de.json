@@ -142,5 +142,7 @@
   "Import at most 5000 rows at a time.": "Importiere höchstens 5000 Zeilen auf einmal.",
   "Ask for at most 5000 rows at a time.": "Frage nach höchstens 5000 Zeilen auf einmal.",
   "An imported row needs its fingerprint.": "Eine importierte Zeile braucht ihren Fingerabdruck.",
-  "An imported entry does not repeat.": "Ein importierter Eintrag wiederholt sich nicht."
+  "An imported entry does not repeat.": "Ein importierter Eintrag wiederholt sich nicht.",
+  "Money put aside or taken back has no category.": "Zurückgelegtes oder zurückgeholtes Geld hat keine Kategorie.",
+  "Only spending and income have categories.": "Nur Ausgaben und Einnahmen haben Kategorien."
 }

@@ -61,10 +61,10 @@ describe('money', () => {
     expect(addMonths('2026-01-31', 1)).toBe('2026-02-01')
   })
 
-  it('writes entries as CSV, spending negative', () => {
+  it('writes entries as CSV, spending negative, with their kind', () => {
     const categories: Category[] = [{ id: 'food', kind: 'EXPENSE', preset: 'GROCERIES', color: 'blue', entries: 1 }]
     const t = (key: string) => ({ 'money.preset.GROCERIES': 'Groceries', 'money.payment.CARD': 'Card' } as Record<string, string>)[key] ?? key.split('.').pop()!
     const csv = entriesCsv([entry('2026-03-02', 12.5, 'food', { payee: { id: 'p', name: 'Market; corner', kind: 'STORE' }, payment: 'CARD', note: 'said "hi"' })], categories, t)
-    expect(csv).toBe('day;amount;payee;category;payment;note\n2026-03-02;-12.50;"Market; corner";Groceries;Card;"said ""hi"""\n')
+    expect(csv).toBe('day;amount;payee;category;payment;note;kind\n2026-03-02;-12.50;"Market; corner";Groceries;Card;"said ""hi""";EXPENSE\n')
   })
 })

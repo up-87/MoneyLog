@@ -1,9 +1,10 @@
 import type { Payee, PayeeKind, Payment } from './money'
 
 /**
- * Reading a bank statement exported as CSV, so far DKB's: the current online banking's Girokonto,
- * Tagesgeld and Visa files (since 2023), and the old portal's Girokonto and Visa files. The file is
- * read in the browser; only the entries chosen for import are sent.
+ * Reading a bank statement: what every format shares, and DKB's CSV files (the current online
+ * banking's Girokonto, Tagesgeld and Visa files since 2023, and the old portal's Girokonto and Visa
+ * files). CAMT.053 is read in camtImport.ts, any other bank's CSV in csvImport.ts. The file is read in
+ * the browser; only the entries chosen for import are sent.
  */
 
 export type StatementKind = 'ACCOUNT' | 'CARD'
@@ -18,6 +19,8 @@ export interface StatementRow {
   /** The purpose, without what only repeats the card payment's day. */
   purpose: string
   payment: Payment
+  /** Money put aside or taken back: a depot, a savings plan, a savings account. Imported as such. */
+  saving: boolean
   /** Money moved between one's own accounts, or taken out as cash: not spending, so not imported unless chosen. */
   transfer: boolean
   /** The row's fingerprint, the same in every file that holds it. */
@@ -26,8 +29,10 @@ export interface StatementRow {
 
 export interface Statement {
   kind: StatementKind
-  /** The account's IBAN or the card's name, as the file's first line gives it. */
+  /** The account's IBAN or the card's name, as the file gives it. */
   account: string
+  /** The currency of the amounts, where the file tells it. */
+  currency?: string
   rows: StatementRow[]
   /** Rows not yet booked ("Vorgemerkt"), left out: they may still change. */
   pending: number
@@ -44,8 +49,8 @@ export function decodeStatement(bytes: ArrayBuffer): string {
   return text.replace(/^﻿/, '')
 }
 
-/** The rows of a CSV separated by semicolons, with fields in double quotes that may hold semicolons, quotes and line breaks. */
-export function csvRows(text: string): string[][] {
+/** The rows of a CSV separated by [delimiter], with fields in double quotes that may hold it, quotes and line breaks. */
+export function csvRows(text: string, delimiter = ';'): string[][] {
   const rows: string[][] = []
   let row: string[] = []
   let field = ''
@@ -57,7 +62,7 @@ export function csvRows(text: string): string[][] {
       else if (char === '"') quoted = false
       else field += char
     } else if (char === '"') quoted = true
-    else if (char === ';') { row.push(field); field = '' }
+    else if (char === delimiter) { row.push(field); field = '' }
     else if (char === '\n' || char === '\r') {
       if (char === '\r' && text[index + 1] === '\n') index++
       row.push(field)
@@ -67,8 +72,7 @@ export function csvRows(text: string): string[][] {
     } else field += char
   }
   if (field || row.length) rows.push([...row, field])
-  // The old portal ends every row with a semicolon: an empty last field that is no column.
-  return rows.map(cells => cells.length > 1 && cells[cells.length - 1] === '' ? cells.slice(0, -1) : cells)
+  return rows
 }
 
 /** An amount as the bank writes it ("-1.234,56 €", "2,49", "-16,78"), or NaN. */
@@ -85,7 +89,8 @@ export function bankDay(text: string): string | undefined {
   return `${year!.length === 2 ? `20${year}` : year}-${month}-${day}`
 }
 
-const TRANSFER = /ausgleich kreditkarte|kreditkartenabrechnung|umbuchung|übertrag|tagesgeld|sparplan|depot|wertpapier|geldautomat|bargeldauszahlung|bargeldabhebung|\bgaa\b/i
+const SAVING = /tagesgeld|festgeld|sparplan|sparkonto|depot|wertpapier|\betf\b|broker|trade republic|scalable capital/i
+const TRANSFER = /ausgleich kreditkarte|kreditkartenabrechnung|umbuchung|übertrag|geldautomat|bargeldauszahlung|bargeldabhebung|\bgaa\b/i
 /** What starts a card payment's purpose in the current online banking: "2023-08-24 Debitk.99 VISA Debit". */
 const CARD_PURPOSE = /^(\d{4}-\d{2}-\d{2})\s+Debitk\.\s*\d+\s*(VISA Debit|Visa Debit)?\s*/i
 
@@ -95,7 +100,8 @@ function column(header: string[], ...names: string[]): number {
 
 /** Reads a DKB statement; undefined for a file that is not one. */
 export async function parseDkb(text: string): Promise<Statement | undefined> {
-  const rows = csvRows(text)
+  // The old portal ends every row with a semicolon: an empty last field that is no column.
+  const rows = csvRows(text).map(cells => cells.length > 1 && cells[cells.length - 1] === '' ? cells.slice(0, -1) : cells)
   const first = rows[0] ?? []
   const label = (first[0] ?? '').trim()
   const kind: StatementKind | undefined = /^(Karte|Kreditkarte:)$/.test(label) ? 'CARD'
@@ -117,7 +123,7 @@ export async function parseDkb(text: string): Promise<Statement | undefined> {
   const account = (first[1] ?? '').trim()
 
   let pending = 0
-  const read: Omit<StatementRow, 'ref'>[] = []
+  const read: ReadRow[] = []
   for (const row of rows.slice(headerAt + 1)) {
     if (row.every(value => !value.trim())) continue
     if (at.status >= 0 && cell(row, at.status) && cell(row, at.status) !== 'Gebucht') { pending++; continue }
@@ -140,19 +146,44 @@ export async function parseDkb(text: string): Promise<Statement | undefined> {
       if (days >= 0 && days <= 10) day = card[1]!
       purpose = purpose.slice(card[0].length).trim()
     } else if (/kartenzahlung|debitk/i.test(type)) payment = 'CARD'
-    read.push({ day, amount, counterparty, purpose, payment, transfer: TRANSFER.test(`${counterparty} ${purpose} ${type}`) })
+    read.push({ day, amount, counterparty, purpose, payment, words: type })
   }
+  return toStatement(`dkb${kind === 'CARD' ? '-card' : ''}`, kind, account, read, pending, 'EUR')
+}
+
+/** A row as a format reads it, before it is told what it likely is and given its fingerprint. */
+export interface ReadRow {
+  day: string
+  amount: number
+  counterparty: string
+  purpose: string
+  payment: Payment
+  /** Further words of the bank's about the row, e.g. its type, to tell savings and transfers. */
+  words?: string
+  /** The bank's own reference of the booking, where it gives one: the fingerprint then rests on it. */
+  bankRef?: string
+}
+
+/**
+ * The statement of the rows a format read, from [source] (a format and its account): each row told
+ * whether it is money put aside or moved between one's own accounts, and given its fingerprint.
+ */
+export async function toStatement(source: string, kind: StatementKind, account: string, read: ReadRow[], pending: number, currency?: string): Promise<Statement> {
 
   // The same row twice on a day (two coffees) is two entries: the n-th of its kind is told apart by n.
   const seen = new Map<string, number>()
-  const statementRows: StatementRow[] = []
-  for (const row of read) {
-    const key = ['dkb', account, row.day, row.amount.toFixed(2), row.counterparty, row.purpose].join('\u001f')
+  const rows: StatementRow[] = []
+  for (const { words = '', bankRef, ...row } of read) {
+    const key = bankRef
+      ? [source, account, 'ref', bankRef, row.amount.toFixed(2)].join('\u001f')
+      : [source, account, row.day, row.amount.toFixed(2), row.counterparty, row.purpose].join('\u001f')
     const occurrence = (seen.get(key) ?? 0) + 1
     seen.set(key, occurrence)
-    statementRows.push({ ...row, ref: await sha256(`${key}\u001f${occurrence}`) })
+    const text = `${row.counterparty} ${row.purpose} ${words}`
+    const saving = SAVING.test(text)
+    rows.push({ ...row, saving, transfer: !saving && TRANSFER.test(text), ref: await sha256(`${key}\u001f${occurrence}`) })
   }
-  return { kind, account, rows: statementRows, pending }
+  return { kind, account, rows, pending, ...(currency ? { currency } : {}) }
 }
 
 async function sha256(text: string): Promise<string> {

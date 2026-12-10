@@ -16,7 +16,9 @@
   "editEntry": "{what} ändern, {amount}",
   "kind": {
     "EXPENSE": "Ausgegeben",
-    "INCOME": "Eingenommen"
+    "INCOME": "Eingenommen",
+    "SAVING": "Zurückgelegt",
+    "WITHDRAWAL": "Zurückgeholt"
   },
   "entry": {
     "newTitle": "Geld eintragen",
@@ -46,7 +48,13 @@
     "deleteTitle": "Eintrag löschen?",
     "deleteDescription": "Er verschwindet endgültig aus der Zeitleiste und der Übersicht.",
     "deleted": "Eintrag gelöscht.",
-    "today": "Heute"
+    "today": "Heute",
+    "payeeSaving": "Wohin",
+    "payeeWithdrawal": "Woher",
+    "payeeSavingHint": "Wohin? Depot, Sparkonto",
+    "payeeWithdrawalHint": "Woher?",
+    "loggedSaving": "Zurückgelegt.",
+    "loggedWithdrawal": "Zurückgeholt."
   },
   "payeeKind": {
     "STORE": "Geschäft",
@@ -138,7 +146,8 @@
     "payee": "Empfänger",
     "category": "Kategorie",
     "payment": "Bezahlt mit",
-    "note": "Notiz"
+    "note": "Notiz",
+    "kind": "Art"
   },
   "barsLabel": "Ausgaben pro Tag nach Kategorie",
   "donutLabel": "Ausgaben nach Kategorie",
@@ -291,7 +300,8 @@
     "noFixed": "Noch keine wiederkehrenden Ausgaben. Erfasse Miete oder ein Abo mit „Wiederholt sich“, um zu sehen, was es im Jahr ausmacht.",
     "perMonth": "Im Monat",
     "perYear": "Im Jahr",
-    "amountPerMonth": "{amount} / Monat"
+    "amountPerMonth": "{amount} / Monat",
+    "afterSaving": "nach {amount} zurückgelegt"
   },
   "undo": "Rückgängig",
   "loggedWhat": "Eingetragen: −{amount} {what}",
@@ -303,11 +313,11 @@
   "import": {
     "tab": "Import",
     "title": "Kontoauszug importieren",
-    "hint": "Wähle eine CSV-Datei, die du bei deiner Bank exportiert hast, bisher von der DKB: Jede Zeile wird ein Eintrag, mit dem Empfänger und der Kategorie, die am wahrscheinlichsten passen, zum Prüfen. Die Datei wird hier in deinem Browser gelesen; gespeichert werden nur die Einträge, die du importierst. Schon importierte Zeilen bleiben außen vor, ein Auszug über dieselben Tage schadet also nicht.",
-    "file": "CSV-Datei der DKB (Konto, Tagesgeld oder Visa-Karte)",
-    "howTo": "Öffne im Online-Banking der DKB das Konto oder die Karte, wähle unter Umsätze den Zeitraum und lade ihn als CSV herunter (das Download-Symbol).",
-    "currency": "Die Beträge der DKB sind in EUR, deine aber in {currency}: Sie würden so übernommen, nicht umgerechnet.",
-    "unknownFile": "Diesen Auszug kann MoneyLog nicht lesen. Es liest die CSV-Dateien der DKB von Konto, Tagesgeld oder Visa-Karte.",
+    "hint": "Wähle einen Kontoauszug, den du bei deiner Bank exportiert hast: die CSV der DKB, eine CAMT.053-Datei (XML, die viele Banken anbieten) oder die CSV einer anderen Bank, deren Spalten du einmal benennst. Jede Zeile wird ein Eintrag, mit dem Empfänger, der Kategorie und der Art, die am wahrscheinlichsten passen, zum Prüfen. Die Datei wird hier in deinem Browser gelesen; gespeichert werden nur die Einträge, die du importierst. Schon importierte Zeilen bleiben außen vor, ein Auszug über dieselben Tage schadet also nicht.",
+    "file": "Auszugsdatei (CSV oder CAMT.053-XML)",
+    "howTo": "Öffne im Online-Banking die Umsätze des Kontos, wähle den Zeitraum und lade sie als CSV herunter, oder als CAMT, wo es das gibt. Dateien der DKB und CAMT werden so gelesen; bei jeder anderen CSV benennst du die Spalten einmal, und MoneyLog merkt sie sich auf diesem Gerät.",
+    "currency": "Die Beträge der Datei sind in {file}, deine in {currency}: Sie würden so übernommen, nicht umgerechnet.",
+    "unknownFile": "Diese Datei kann MoneyLog nicht lesen. Es liest CSV-Dateien mit einer Kopfzeile und CAMT.053-Auszüge.",
     "summary": "{rows} Zeilen, {fresh} neu",
     "pending": "eine noch nicht gebucht, außen vor | {count} noch nicht gebucht, außen vor",
     "nothingNew": "Alle Zeilen dieser Datei wurden schon importiert.",
@@ -316,6 +326,29 @@
     "choose": "Diese Zeile importieren",
     "transfer": "Sieht nach Umbuchung oder Bargeld aus, nicht gewählt",
     "submit": "Einen Eintrag importieren | {count} Einträge importieren",
-    "done": "Ein Eintrag importiert. | {count} Einträge importiert."
-  }
+    "done": "Ein Eintrag importiert. | {count} Einträge importiert.",
+    "noRows": "Mit diesen Spalten ließ sich keine Zeile lesen: Prüfe den Tag, den Betrag und die Schreibweise des Tages.",
+    "columnsHint": "Die Datei dieser Bank kennt MoneyLog noch nicht. Prüfe, welche Spalte was enthält; die nächste Datei dieser Art wird genauso gelesen.",
+    "column": {
+      "day": "Buchungstag",
+      "amount": "Betrag (Ausgaben unter null)",
+      "debit": "Oder: Betrag ausgegeben",
+      "credit": "und Betrag erhalten",
+      "payee": "Empfänger oder Auftraggeber",
+      "purpose": "Verwendungszweck"
+    },
+    "noColumn": "Keine",
+    "dateOrder": "Tage stehen als",
+    "order": {
+      "DMY": "Tag, Monat, Jahr (31.12.2026)",
+      "MDY": "Monat, Tag, Jahr (12/31/2026)",
+      "YMD": "Jahr, Monat, Tag (2026-12-31)"
+    },
+    "columnsMissing": "Benenne die Spalte des Tages, und die des Betrags oder je eine für Ausgaben und Einnahmen.",
+    "readColumns": "Zeilen lesen",
+    "noCategory": "Keine Kategorie"
+  },
+  "savedAmount": "{amount} zurückgelegt",
+  "savedShare": "{amount} zurückgelegt, {share} der Einnahmen",
+  "takenBack": "{amount} mehr zurückgeholt als zurückgelegt"
 }

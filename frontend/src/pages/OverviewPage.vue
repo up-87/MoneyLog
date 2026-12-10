@@ -149,6 +149,11 @@ void load().catch(() => undefined)
             :class="available != null && available < overview.spent ? 'text-destructive' : ''"
             data-overview-balance
           >{{ available != null ? money(available - overview.spent) : '–' }}</strong>
+          <span v-if="overview.saved" class="text-sm text-muted-foreground tabular-nums" data-overview-saved>
+            <template v-if="overview.saved < 0">{{ t('money.takenBack', { amount: money(-overview.saved) }) }}</template>
+            <template v-else-if="overview.income > 0">{{ t('money.savedShare', { amount: money(overview.saved), share: percent(overview.saved / overview.income) }) }}</template>
+            <template v-else>{{ t('money.savedAmount', { amount: money(overview.saved) }) }}</template>
+          </span>
         </div>
       </section>
 

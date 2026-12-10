@@ -3,8 +3,16 @@ package it.pieper.moneylog.money
 import java.math.BigDecimal
 import java.time.LocalDate
 
-/** Whether money goes out or comes in. */
-enum class MoneyKind { EXPENSE, INCOME }
+/**
+ * Whether money is spent or received, or put aside (into savings, a depot, a savings plan) or taken
+ * back from there: what is put aside is neither spent nor received, it stays one's own.
+ */
+enum class MoneyKind {
+    EXPENSE, INCOME, SAVING, WITHDRAWAL;
+
+    /** Only spending and income have categories. */
+    val categorized: Boolean get() = this == EXPENSE || this == INCOME
+}
 
 /** What kind of place or party a payee is. */
 enum class PayeeKind { STORE, RESTAURANT, ONLINE, SERVICE, TRAVEL, PERSON, OTHER }

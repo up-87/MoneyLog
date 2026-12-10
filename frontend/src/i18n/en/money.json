@@ -16,7 +16,9 @@
   "editEntry": "Change {what}, {amount}",
   "kind": {
     "EXPENSE": "Spent",
-    "INCOME": "Received"
+    "INCOME": "Received",
+    "SAVING": "Put aside",
+    "WITHDRAWAL": "Taken back"
   },
   "entry": {
     "newTitle": "Log money",
@@ -46,7 +48,13 @@
     "deleteTitle": "Delete the entry?",
     "deleteDescription": "It is gone from the timeline and the overview for good.",
     "deleted": "Entry deleted.",
-    "today": "Today"
+    "today": "Today",
+    "payeeSaving": "To",
+    "payeeWithdrawal": "From",
+    "payeeSavingHint": "Where to? A depot, savings",
+    "payeeWithdrawalHint": "From where?",
+    "loggedSaving": "Put aside.",
+    "loggedWithdrawal": "Taken back."
   },
   "payeeKind": {
     "STORE": "Store",
@@ -138,7 +146,8 @@
     "payee": "Payee",
     "category": "Category",
     "payment": "Paid by",
-    "note": "Note"
+    "note": "Note",
+    "kind": "Kind"
   },
   "barsLabel": "Spending per day by category",
   "donutLabel": "Spending by category",
@@ -291,7 +300,8 @@
     "noFixed": "No recurring spending yet. Log rent or a subscription with \"Repeats\" to see what it comes to in a year.",
     "perMonth": "A month",
     "perYear": "A year",
-    "amountPerMonth": "{amount} / month"
+    "amountPerMonth": "{amount} / month",
+    "afterSaving": "after {amount} put aside"
   },
   "undo": "Undo",
   "loggedWhat": "Logged −{amount} {what}",
@@ -303,11 +313,11 @@
   "import": {
     "tab": "Import",
     "title": "Import a bank statement",
-    "hint": "Choose a CSV file exported from your bank, so far DKB's: every row becomes an entry, with the payee and category it most likely is, for you to check. The file is read here in your browser; only the entries you import are saved. Rows imported before are left out, so a statement covering the same days again does no harm.",
-    "file": "CSV file from DKB (account, Tagesgeld or Visa card)",
-    "howTo": "In DKB's online banking, open the account or card, choose the period under Umsätze and download it as CSV (the download icon).",
-    "currency": "DKB's amounts are in EUR, but your amounts are in {currency}: they would be imported as they are, not converted.",
-    "unknownFile": "This is not a statement MoneyLog can read. It reads DKB's CSV files of an account, Tagesgeld or Visa card.",
+    "hint": "Choose a statement exported from your bank: DKB's CSV, a CAMT.053 file (XML, which many banks offer), or any other bank's CSV, whose columns you name once. Every row becomes an entry, with the payee, category and kind it most likely is, for you to check. The file is read here in your browser; only the entries you import are saved. Rows imported before are left out, so a statement covering the same days again does no harm.",
+    "file": "Statement file (CSV or CAMT.053 XML)",
+    "howTo": "In your online banking, open the account's transactions (Umsätze), choose the period and download them as CSV, or as CAMT where offered. DKB's files and CAMT are read as they are; for any other CSV you name the columns once, and MoneyLog remembers them on this device.",
+    "currency": "The file's amounts are in {file}, yours in {currency}: they would be imported as they are, not converted.",
+    "unknownFile": "MoneyLog cannot read this file. It reads CSV files with a header row and CAMT.053 statements.",
     "summary": "{rows} rows, {fresh} new",
     "pending": "one not yet booked, left out | {count} not yet booked, left out",
     "nothingNew": "Every row of this file was imported before.",
@@ -316,6 +326,29 @@
     "choose": "Import this row",
     "transfer": "Looks like a transfer or cash, not chosen",
     "submit": "Import one entry | Import {count} entries",
-    "done": "One entry imported. | {count} entries imported."
-  }
+    "done": "One entry imported. | {count} entries imported.",
+    "noRows": "No row could be read with these columns: check the day, the amount and the order of the day.",
+    "columnsHint": "MoneyLog does not know this bank's file yet. Check which column holds what; the next file like it is read the same way.",
+    "column": {
+      "day": "Day of booking",
+      "amount": "Amount (spending below zero)",
+      "debit": "Or: amount spent",
+      "credit": "and amount received",
+      "payee": "Payee or payer",
+      "purpose": "Purpose"
+    },
+    "noColumn": "None",
+    "dateOrder": "Days are written",
+    "order": {
+      "DMY": "Day, month, year (31.12.2026)",
+      "MDY": "Month, day, year (12/31/2026)",
+      "YMD": "Year, month, day (2026-12-31)"
+    },
+    "columnsMissing": "Name the column of the day, and the amount's column or one each for spending and income.",
+    "readColumns": "Read the rows",
+    "noCategory": "No category"
+  },
+  "savedAmount": "{amount} put aside",
+  "savedShare": "{amount} put aside, {share} of the income",
+  "takenBack": "{amount} more taken back than put aside"
 }

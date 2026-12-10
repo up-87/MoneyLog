@@ -122,6 +122,8 @@ void load().catch(() => undefined)
               {{ forecast.safePerDay < 0 ? '–' : money(forecast.safePerDay) }}
             </strong>
             <span class="text-xs text-muted-foreground">{{ t('money.insights.forDays', { count: daysLeft }, daysLeft) }}</span>
+            <!-- Against income, what the month puts aside is kept out of it. -->
+            <span v-if="forecast.fromIncome && forecast.saving && forecast.saving > 0" class="block text-xs text-muted-foreground" data-safe-after-saving>{{ t('money.insights.afterSaving', { amount: money(forecast.saving) }) }}</span>
           </div>
         </div>
 

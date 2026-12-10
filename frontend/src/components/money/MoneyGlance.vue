@@ -5,7 +5,7 @@ import { useRouter } from 'vue-router'
 import { useAuth } from '../../composables/useAuth'
 import { useMoney } from '../../composables/useMoney'
 import { formatDate, todayIso } from '../../lib/dateFormat'
-import { addDays, categoryName, chartColor, chartDays, formatMoney, monthEnd, monthName, monthStart, weekdayName, type Entry, type Overview, type Timeline } from '../../lib/money'
+import { addDays, amountSign, amountTone, categoryName, chartColor, chartDays, formatMoney, monthEnd, monthName, monthStart, weekdayName, type Entry, type Overview, type Timeline } from '../../lib/money'
 import { Button } from '../ui/button'
 import CategoryDonut from './CategoryDonut.vue'
 import SpendingBars, { type Bar } from './SpendingBars.vue'
@@ -135,7 +135,7 @@ void load().catch(() => undefined)
               <button type="button" class="flex w-full items-center gap-3 px-1 py-1.5 text-left hover:bg-muted/60" :data-recent="entry.id" @click="openEntry({ entry })">
                 <span class="size-2.5 shrink-0 rounded-[2px]" :style="{ background: chartColor(entry.categoryId ? categoryById.get(entry.categoryId)?.color : 'gray') }" aria-hidden="true" />
                 <span class="min-w-0 flex-1 truncate text-sm"><strong>{{ entryTitle(entry) }}</strong> <small class="text-muted-foreground">· {{ formatDate(entry.day, 'DAY', locale) }}</small></span>
-                <span class="shrink-0 text-sm font-bold tabular-nums" :class="entry.kind === 'INCOME' ? 'text-primary' : ''">{{ entry.kind === 'INCOME' ? '+' : '−' }} {{ money(entry.amount) }}</span>
+                <span class="shrink-0 text-sm font-bold tabular-nums" :class="amountTone(entry.kind)">{{ amountSign(entry.kind) }} {{ money(entry.amount) }}</span>
               </button>
             </li>
           </ol>

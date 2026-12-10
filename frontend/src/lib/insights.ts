@@ -11,7 +11,11 @@ export interface Forecast {
   upcomingIncome: number
   dailyPace: number
   projected: number
+  /** What the month puts aside, logged and to come, less what it takes back. */
+  saving?: number
   available?: number | null
+  /** Whether what is available is the month's income, from which what it puts aside is kept out. */
+  fromIncome?: boolean
   safePerDay?: number | null
 }
 

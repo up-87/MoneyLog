@@ -37,7 +37,9 @@ Die [Übersicht](/overview) zeigt einen Monat oder ein Jahr: deine Ausgaben nach
 
 Unter [Kategorien](/categories) legst du Währung und Monatsbudget fest, benennst und färbst Kategorien um, gibst ihnen ein eigenes Budget und legst neue an. Wenn ein Budget des Monats zu 80 % ausgegeben ist und wenn es aufgebraucht ist, sagt dir das die Glocke; abschalten lässt sich das dort. **Alle Einträge herunterladen** gibt dir alles, was du je eingetragen hast, als eine CSV-Datei.
 
-Unter [Import](/import) holst du eine CSV-Datei aus dem Online-Banking der DKB herein (Konto, Tagesgeld oder Visa-Karte): Jede Zeile wird dir als Eintrag angeboten, mit dem Empfänger und der Kategorie, die am wahrscheinlichsten passen, zum Prüfen vor dem Import. Umbuchungen zwischen deinen eigenen Konten und Bargeldabhebungen sind nicht gewählt. Einmal importierte Zeilen bleiben beim nächsten Mal außen vor, überlappende Auszüge schaden also nicht. Die Datei wird in deinem Browser gelesen und geht nirgendwohin.
+Unter [Import](/import) holst du einen Auszug deiner Bank herein: die CSV der DKB, eine CAMT.053-Datei (die viele Banken anbieten) oder die CSV einer anderen Bank, deren Spalten du einmal benennst und MoneyLog sich merkt. Jede Zeile wird dir als Eintrag angeboten, mit dem Empfänger, der Kategorie und der Art, die am wahrscheinlichsten passen, zum Prüfen vor dem Import. Umbuchungen zwischen deinen eigenen Konten und Bargeldabhebungen sind nicht gewählt. Einmal importierte Zeilen bleiben beim nächsten Mal außen vor, überlappende Auszüge schaden also nicht. Die Datei wird in deinem Browser gelesen und geht nirgendwohin.
+
+Geld, das du zurücklegst, aufs Sparkonto, ins Depot oder in einen Sparplan, ist weder ausgegeben noch eingenommen: Trag es als **Zurückgelegt** ein, und was du von dort zurückholst, als **Zurückgeholt**. Solche Einträge haben keine Kategorie; der Empfänger sagt, wohin das Geld ging. Die Übersicht zeigt, wie viel du zurückgelegt hast, und was dir pro Tag noch bleibt, lässt es außen vor. Aktien werden nicht einzeln verfolgt: Trag ein, was ins Depot geht und zurückkommt, und Dividenden als Einnahmen.
 
 ## Konto anlegen und anmelden {#account}
 [↑]

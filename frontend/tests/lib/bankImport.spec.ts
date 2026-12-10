@@ -13,6 +13,7 @@ const giro = [
   '"26.11.26";"26.11.26";"Gebucht";"Employer AG";"Jane Doe";"Gehalt November; danke";"Eingang";"DE00500000000000000002";"3.100,00 €";"";"";""',
   '"25.11.26";"25.11.26";"Gebucht";"Jane Doe";"Stadtwerke";"Abschlag Strom";"Lastschrift";"DE00500000000000000003";"-80,00 €";"DE00ZZZ";"M-1";""',
   '"24.11.26";"24.11.26";"Gebucht";"Jane Doe";"DKB";"Ausgleich Kreditkarte";"Ausgang";"DE00120300000000000001";"-120,00 €";"";"";""',
+  '"23.11.26";"23.11.26";"Gebucht";"Jane Doe";"Broker Bank";"Sparplan ETF World";"Ausgang";"DE00700000000000000004";"-250,00 €";"";"";""',
   '',
 ].join('\n')
 
@@ -42,7 +43,8 @@ describe('bank statements', () => {
     expect(bankDay('25.08.23')).toBe('2023-08-25')
     expect(bankDay('19.10.2018')).toBe('2018-10-19')
     expect(bankDay('2018-10-19')).toBeUndefined()
-    expect(csvRows('"a;b";"say ""hi""";\n"x\ny";z')).toEqual([['a;b', 'say "hi"'], ['x\ny', 'z']])
+    expect(csvRows('"a;b";"say ""hi""";\n"x\ny";z')).toEqual([['a;b', 'say "hi"', ''], ['x\ny', 'z']])
+    expect(csvRows('a,"b,c"\n1,2', ',')).toEqual([['a', 'b,c'], ['1', '2']])
   })
 
   it('decodes the old portal\'s Latin-1 as well as UTF-8', () => {
@@ -55,16 +57,18 @@ describe('bank statements', () => {
     expect(statement.kind).toBe('ACCOUNT')
     expect(statement.account).toBe('DE00120300000000000001')
     expect(statement.pending).toBe(1)
-    expect(statement.rows).toHaveLength(5)
-    const [rewe, again, salary, power, settle] = statement.rows
+    expect(statement.rows).toHaveLength(6)
+    const [rewe, again, salary, power, settle, plan] = statement.rows
     // A card payment counts on the day of the purchase, and its purpose no longer repeats it.
-    expect(rewe).toMatchObject({ day: '2026-11-25', amount: -42.17, counterparty: 'REWE Markt GmbH/Berlin//DE', purpose: '', payment: 'CARD', transfer: false })
+    expect(rewe).toMatchObject({ day: '2026-11-25', amount: -42.17, counterparty: 'REWE Markt GmbH/Berlin//DE', purpose: '', payment: 'CARD', saving: false, transfer: false })
     // Two alike rows are two entries, each with a fingerprint of its own.
     expect(again!.ref).not.toBe(rewe!.ref)
     expect(rewe!.ref).toMatch(/^[0-9a-f]{64}$/)
     expect(salary).toMatchObject({ day: '2026-11-26', amount: 3100, counterparty: 'Employer AG', purpose: 'Gehalt November; danke', payment: 'TRANSFER' })
     expect(power).toMatchObject({ counterparty: 'Stadtwerke', payment: 'DIRECT_DEBIT' })
-    expect(settle!.transfer).toBe(true)
+    expect(settle).toMatchObject({ transfer: true, saving: false })
+    // A savings plan is money put aside, not spent and not left out.
+    expect(plan).toMatchObject({ amount: -250, saving: true, transfer: false })
     // The same file read again gives the same fingerprints.
     expect((await parseDkb(giro))!.rows.map(row => row.ref)).toEqual(statement.rows.map(row => row.ref))
   })

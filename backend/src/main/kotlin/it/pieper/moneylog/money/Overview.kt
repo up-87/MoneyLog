@@ -25,7 +25,8 @@ data class CategoryTotal(
 
 data class PayeeTotal(val payee: PayeeRef, val amount: BigDecimal, val entries: Int)
 
-data class MonthTotal(val month: YearMonth, val spent: BigDecimal, val income: BigDecimal)
+/** A month's spending and income, and what was put aside less what was taken back. */
+data class MonthTotal(val month: YearMonth, val spent: BigDecimal, val income: BigDecimal, val saved: BigDecimal)
 
 data class OverviewResponse(
     val from: LocalDate,
@@ -42,6 +43,8 @@ data class OverviewResponse(
     val available: BigDecimal?,
     /** What was spent in the period of the same length just before. */
     val previousSpent: BigDecimal,
+    /** What was put aside less what was taken back from savings: below zero when more was taken back. */
+    val saved: BigDecimal,
     /** What was spent on the same days a year before; null when the account logged nothing that far back. */
     val yearAgoSpent: BigDecimal?,
     val expenses: List<CategoryTotal>,
@@ -111,7 +114,7 @@ class OverviewService(
         val months = generateSequence(YearMonth.from(from)) { it.plusMonths(1) }.takeWhile { !it.isAfter(YearMonth.from(to)) }
             .map { yearMonth ->
                 fun total(kind: MoneyKind) = byMonth.filter { it.first == yearMonth && it.second == kind }.sumOf { it.third }.setScale(2)
-                MonthTotal(yearMonth, total(MoneyKind.EXPENSE), total(MoneyKind.INCOME))
+                MonthTotal(yearMonth, total(MoneyKind.EXPENSE), total(MoneyKind.INCOME), total(MoneyKind.SAVING) - total(MoneyKind.WITHDRAWAL))
             }.toList()
 
         return OverviewResponse(
@@ -119,6 +122,7 @@ class OverviewService(
             spent.setScale(2), income.setScale(2), budget,
             if (income.signum() > 0) income.setScale(2) else budget,
             previousSpent.setScale(2),
+            months.fold(BigDecimal.ZERO) { saved, month -> saved + month.saved }.setScale(2),
             yearAgoSpent,
             expenses + unspent, incomes, topPayees, months,
         )

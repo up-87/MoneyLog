@@ -6,7 +6,7 @@ import { useMoney } from '../composables/useMoney'
 import { useNotice } from '../composables/useNotice'
 import { formatDate, todayIso } from '../lib/dateFormat'
 import {
-  amountText, categoryColors, downloadEntriesCsv, categoryName, chartColor, CURRENCIES, formatMoney, parseAmount, payments,
+  amountSign, amountText, amountTone, categoryColors, downloadEntriesCsv, categoryName, chartColor, CURRENCIES, formatMoney, parseAmount, payments,
   type Category, type Entry, type MoneyKind, type Payment, type Recurrence,
 } from '../lib/money'
 import { vTooltip } from '../directives/tooltip'
@@ -274,7 +274,7 @@ const money = (amount: number) => formatMoney(amount, settings.value.currency, l
               {{ recurrence.nextDay ? t('money.nextOn', { day: formatDate(recurrence.nextDay, 'DAY', locale) }) : t('money.ended') }}<template v-if="recurrence.endsOn && recurrence.nextDay"> · {{ t('money.until', { day: formatDate(recurrence.endsOn, 'DAY', locale) }) }}</template>
             </span>
           </span>
-          <span class="shrink-0 font-bold tabular-nums" :class="recurrence.kind === 'INCOME' ? 'text-primary' : ''">{{ recurrence.kind === 'INCOME' ? '+' : '−' }} {{ money(recurrence.amount) }}</span>
+          <span class="shrink-0 font-bold tabular-nums" :class="amountTone(recurrence.kind)">{{ amountSign(recurrence.kind) }} {{ money(recurrence.amount) }}</span>
           <button type="button" :class="iconButton" :aria-label="t('money.stopRecurrence')" v-tooltip="t('money.stopRecurrence')" data-stop-recurrence @click="stopping = recurrence"><TrashIcon /></button>
         </li>
       </ul>

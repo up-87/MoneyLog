@@ -39,16 +39,24 @@ none. The main navigation holds four parts:
   recurring entries; the payees with their kind, the category their entries take, and what was
   spent there; and importing a bank statement.
 
-**Importing a bank statement** (`/import`) reads DKB's CSV files in the browser
-(`lib/bankImport.ts`): the current online banking's Girokonto, Tagesgeld and Visa card, and the old
-portal's Girokonto and Visa card, in UTF-8 or Latin-1. Rows not yet booked are left out. Each row
-becomes an entry to check: spent or received by its sign, a card payment on the day of the purchase
-its purpose names, the payee one of the account's whose name the bank's holds as a word (else the
-shop's name before the town, or where a PayPal payment was made), with that payee's category, and
-the purpose as the note. Rows that look like moving money between one's own accounts or taking out
-cash are not chosen. Only the chosen entries are sent, each with a fingerprint of its row (SHA-256
-of the account, day, amount, counterparty, purpose and its count among alike rows), kept as
-`entries.import_ref`: a row imported once is left out of every later file.
+**Importing a bank statement** (`/import`) reads the file in the browser, in UTF-8 or Latin-1:
+DKB's CSV files (`lib/bankImport.ts`: the current online banking's Girokonto, Tagesgeld and Visa
+card, and the old portal's), CAMT.053 statements of any bank and any version (`lib/camtImport.ts`,
+by the elements' local names; a batch booking whose transactions tell their amounts becomes one row
+each), and any other bank's CSV (`lib/csvImport.ts`): its delimiter, header row and columns (day,
+a signed amount or one column each for spending and income, payee, purpose, and how days are
+written) are guessed, shown to be checked, and remembered in the browser for the next file with
+the same header. Rows not yet booked are left out. Each row becomes an entry to check: spent or
+received by its sign, or put aside or taken back where it speaks of a depot, a savings plan or a
+savings account; a card payment on the day of the purchase its purpose names; the payee one of the
+account's whose name the bank's holds as a word (else the shop's name before the town, or where a
+PayPal payment was made), with that payee's category; and the purpose as the note. Rows that look
+like moving money between one's own accounts or taking out cash are not chosen. Only the chosen
+entries are sent, each with a fingerprint of its row (SHA-256 of the format, the account, and the
+bank's reference where CAMT gives one, else the day, amount, counterparty, purpose and its count
+among alike rows), kept as `entries.import_ref`: a row imported once is left out of every later
+file of the same format. A statement in another currency than the account's is imported as it is,
+after a warning.
 
 **Budgets in the bell**: when the month's spending reaches 80 % and then 100 % of a category's
 budget or of the account's own, the bell says so, each once a month (`budget_alerts` remembers it,
@@ -56,8 +64,16 @@ even after the notification was thrown away); a jump past both says only the sec
 going on counts, checked whenever entries are logged, changed or written by a recurrence. It can be
 switched off in Manage.
 
+**Money put aside** (into a savings account, a depot, a savings plan) and **taken back** from there
+are kinds of entries of their own: neither spending nor income, and without a category; the payee
+tells where the money went. The overview and the timeline show what was put aside less what was
+taken back, the overview as a share of the income; the month's forecast keeps what the month puts
+aside out of what is still there to spend a day when it is measured against income. Shares bought
+and sold are not followed one by one: only the money going to the depot and coming back, and
+dividends as income.
+
 **Entries** are logged in a dialog that every page opens (the **+** in the header, or in the bar at
-the bottom of phones): spent or received, the amount (typed with a decimal comma or point), the day,
+the bottom of phones): spent, received, put aside or taken back, the amount (typed with a decimal comma or point), the day,
 the payee, the category, how it was paid, a note, and whether it repeats. A payee is typed: those the
 account has are suggested, the most used offered with one tap, and a new name is added with the
 entry, with its kind (store, restaurant, online, service, travel, person, other). An entry at a payee
@@ -108,7 +124,7 @@ imported), `POST /entries` (`payeeId` or `payeeName` with `payeeKind`, `repeat`,
 most a year), `GET /timeline/days`; `GET /overview?from=&to=`; `GET /visits?day=`, `GET /visits/{id}`
 (the account's visits in PlaceLog).
 
-Not there yet: importing other banks' statements, several currencies at once, accounts and transfers between
+Not there yet: several currencies at once, accounts and transfers between
 them, splitting an entry over categories (a receipt's lines are not read: reading them reliably would
 need a vision model, and photos must not leave the operator's machines), shared expenses with other
 people.

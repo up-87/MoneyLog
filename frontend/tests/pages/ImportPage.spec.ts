@@ -30,6 +30,33 @@ const apiFetch = vi.fn(async (url: string, init?: RequestInit) => {
 vi.mock('@/composables/useAuth', () => ({ useAuth: () => ({ apiFetch, currentUser: { __v_isRef: true, value: 'alice' } }) }))
 
 describe('ImportPage', () => {
+  it('names the columns of another bank\'s CSV, then offers its rows, a savings plan as money put aside', async () => {
+    i18n.global.locale.value = 'en'
+    localStorage.clear()
+    await loadTexts('money')
+    const wrapper = mount(ImportPage, { global: { plugins: [i18n] } })
+    await flushPromises()
+    const input = wrapper.get('[data-import-file]')
+    const csv = 'Date;Text;EUR\n27.11.2026;Broker Sparplan;-250,00\n'
+    Object.defineProperty(input.element, 'files', { value: [new File([csv], 'other.csv', { type: 'text/csv' })] })
+    await input.trigger('change')
+    await vi.waitFor(async () => {
+      await flushPromises()
+      expect(wrapper.find('[data-import-columns]').exists()).toBe(true)
+    })
+    // "EUR" is not known as an amount: until it is named, the rows cannot be read.
+    expect(wrapper.find('[data-columns-missing]').exists()).toBe(true)
+    await wrapper.get('[data-column="amount"]').setValue('2')
+    await wrapper.get('[data-read-columns]').trigger('click')
+    await vi.waitFor(async () => {
+      await flushPromises()
+      expect(wrapper.find('[data-import-row]').exists()).toBe(true)
+    })
+    const row = wrapper.get('[data-import-row]')
+    expect((row.get('[data-import-kind]').element as HTMLSelectElement).value).toBe('SAVING')
+    expect(row.find('[data-import-category]').exists()).toBe(false)
+  })
+
   it('offers the new rows of a DKB file, with the payee and category they likely are, and imports those chosen', async () => {
     i18n.global.locale.value = 'en'
     await loadTexts('money')
@@ -52,6 +79,7 @@ describe('ImportPage', () => {
     // The card payment is at Rewe, among groceries; the card's settlement is a transfer, not chosen.
     expect((rows[0]!.get('[data-import-payee]').element as HTMLInputElement).value).toBe('Rewe')
     expect((rows[0]!.get('[data-import-category]').element as HTMLSelectElement).value).toBe('groceries')
+    expect((rows[0]!.get('[data-import-kind]').element as HTMLSelectElement).value).toBe('EXPENSE')
     expect((rows[1]!.get('[data-import-select]').element as HTMLInputElement).checked).toBe(false)
     expect(wrapper.get('[data-import-submit]').text()).toBe('Import one entry')
 

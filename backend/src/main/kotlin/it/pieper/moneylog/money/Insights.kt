@@ -35,9 +35,16 @@ data class Forecast(
     val dailyPace: BigDecimal,
     /** What will likely have been spent by the month's end. */
     val projected: BigDecimal,
+    /** What the month puts aside, logged and to come by recurring entries, less what it takes back. */
+    val saving: BigDecimal,
     /** What the account has for the month: its income, logged and to come, else its budget; null without either. */
     val available: BigDecimal?,
-    /** What it may still spend a day, today included, to end the month with nothing over; below zero when it already is. */
+    /** Whether [available] is the month's income, from which what it puts aside is kept out; else it is the budget. */
+    val fromIncome: Boolean,
+    /**
+     * What it may still spend a day, today included, to end the month with nothing over; below zero
+     * when it already is. Against income, what the month puts aside is not there to spend.
+     */
     val safePerDay: BigDecimal?,
 )
 
@@ -99,13 +106,19 @@ class InsightsService(
         // Entries logged ahead, e.g. a recurrence's first, are to come as well as those recurrences will write.
         var upcoming = total(MoneyKind.EXPENSE, today.plusDays(1), to)
         var upcomingIncome = ZERO
+        var saving = total(MoneyKind.SAVING, from, to) - total(MoneyKind.WITHDRAWAL, from, to)
         for (recurrence in dsl.selectFrom(RECURRENCES).where(RECURRENCES.USER_ID.eq(userId)).fetch()) {
             var n = recurrence.occurrences!!
             while (true) {
                 val day = recurrence.repeatInterval!!.nth(recurrence.firstDay!!, n++)
                 if (day.isAfter(to) || recurrence.endsOn?.let(day::isAfter) == true) break
                 if (!day.isAfter(today)) continue
-                if (recurrence.kind == MoneyKind.EXPENSE) upcoming += recurrence.amount!! else upcomingIncome += recurrence.amount!!
+                when (recurrence.kind!!) {
+                    MoneyKind.EXPENSE -> upcoming += recurrence.amount!!
+                    MoneyKind.INCOME -> upcomingIncome += recurrence.amount!!
+                    MoneyKind.SAVING -> saving += recurrence.amount!!
+                    MoneyKind.WITHDRAWAL -> saving -= recurrence.amount!!
+                }
             }
         }
 
@@ -117,11 +130,12 @@ class InsightsService(
         val projected = spent + upcoming + dailyPace * BigDecimal.valueOf(daysAfterToday)
 
         val coming = income + upcomingIncome
-        val available = if (coming.signum() > 0) coming else monthlyBudget
-        val safePerDay = available?.let { (it - spent - upcoming).divide(BigDecimal.valueOf(daysAfterToday + 1), 2, RoundingMode.DOWN) }
+        val fromIncome = coming.signum() > 0
+        val available = if (fromIncome) coming else monthlyBudget
+        val safePerDay = available?.let { (it - spent - upcoming - (if (fromIncome) saving else ZERO)).divide(BigDecimal.valueOf(daysAfterToday + 1), 2, RoundingMode.DOWN) }
         return Forecast(
             from, to, spent.setScale(2), upcoming.setScale(2), upcomingIncome.setScale(2), dailyPace,
-            projected.setScale(2, RoundingMode.HALF_UP), available?.setScale(2), safePerDay,
+            projected.setScale(2, RoundingMode.HALF_UP), saving.setScale(2), available?.setScale(2), fromIncome, safePerDay,
         )
     }
 

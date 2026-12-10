@@ -331,6 +331,7 @@ class EntryService(
         val day = requireNotNull(request.day) { "An entry needs a day." }
         require(!day.isAfter(LocalDate.now().plusYears(1))) { "An entry is at most a year ahead." }
         val amount = validAmount(request.amount)
+        require(request.kind.categorized || request.categoryId == null) { "Money put aside or taken back has no category." }
         request.categoryId?.let { categories.ownOfKind(userId, it, request.kind) }
         val payeeId = payees.resolve(userId, request.payeeId, request.payeeName, request.payeeKind, request.categoryId)
         // Without a category of its own, the entry takes its payee's; with one, a payee without one learns it.

@@ -1,9 +1,32 @@
 import { todayIso } from './dateFormat'
 
-export type MoneyKind = 'EXPENSE' | 'INCOME'
+/** Spent, received, put aside (savings, a depot, a savings plan) or taken back from there. */
+export type MoneyKind = 'EXPENSE' | 'INCOME' | 'SAVING' | 'WITHDRAWAL'
 export type PayeeKind = 'STORE' | 'RESTAURANT' | 'ONLINE' | 'SERVICE' | 'TRAVEL' | 'PERSON' | 'OTHER'
 export type Payment = 'CASH' | 'CARD' | 'TRANSFER' | 'DIRECT_DEBIT' | 'OTHER'
 export type RepeatInterval = 'WEEKLY' | 'MONTHLY' | 'QUARTERLY' | 'YEARLY'
+
+export const moneyKinds: MoneyKind[] = ['EXPENSE', 'INCOME', 'SAVING', 'WITHDRAWAL']
+
+/** Whether money leaves the account: spent or put aside. */
+export function outgoing(kind: MoneyKind): boolean {
+  return kind === 'EXPENSE' || kind === 'SAVING'
+}
+
+/** Only spending and income have categories; what is put aside is told apart by its payee. */
+export function categorized(kind: MoneyKind): boolean {
+  return kind === 'EXPENSE' || kind === 'INCOME'
+}
+
+/** The sign an amount of [kind] is shown with. */
+export function amountSign(kind: MoneyKind): string {
+  return outgoing(kind) ? '−' : '+'
+}
+
+/** How an amount of [kind] is coloured: income in the brand's colour, what stays one's own muted. */
+export function amountTone(kind: MoneyKind): string {
+  return kind === 'INCOME' ? 'text-primary' : categorized(kind) ? '' : 'text-muted-foreground'
+}
 
 export const payeeKinds: PayeeKind[] = ['STORE', 'RESTAURANT', 'ONLINE', 'SERVICE', 'TRAVEL', 'PERSON', 'OTHER']
 export const payments: Payment[] = ['CARD', 'CASH', 'TRANSFER', 'DIRECT_DEBIT', 'OTHER']
@@ -98,12 +121,14 @@ export interface Overview {
   budget?: number | null
   available?: number | null
   previousSpent: number
+  /** What was put aside less what was taken back. */
+  saved: number
   /** What was spent on the same days a year before; null when nothing was logged that far back. */
   yearAgoSpent?: number | null
   expenses: CategoryTotal[]
   incomes: CategoryTotal[]
   topPayees: { payee: PayeeRef; amount: number; entries: number }[]
-  months: { month: string; spent: number; income: number }[]
+  months: { month: string; spent: number; income: number; saved: number }[]
 }
 
 /** A category's name: its own, else its preset's in the reader's language. */
@@ -307,13 +332,14 @@ export function entriesCsv(entries: Entry[], categories: Category[], t: (key: st
   const byId = new Map(categories.map(category => [category.id, category]))
   const rows = entries.map(entry => [
     entry.day,
-    entry.kind === 'EXPENSE' ? (-entry.amount).toFixed(2) : entry.amount.toFixed(2),
+    outgoing(entry.kind) ? (-entry.amount).toFixed(2) : entry.amount.toFixed(2),
     entry.payee?.name ?? '',
     entry.categoryId ? categoryName(byId.get(entry.categoryId), t) : '',
     entry.payment ? t(`money.payment.${entry.payment}`) : '',
     entry.note ?? '',
+    t(`money.kind.${entry.kind}`),
   ])
-  const header = ['day', 'amount', 'payee', 'category', 'payment', 'note'].map(column => t(`money.csv.${column}`))
+  const header = ['day', 'amount', 'payee', 'category', 'payment', 'note', 'kind'].map(column => t(`money.csv.${column}`))
   return [header, ...rows].map(row => row.map(quote).join(';')).join('\n') + '\n'
 }
 

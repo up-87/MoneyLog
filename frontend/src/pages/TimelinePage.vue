@@ -6,7 +6,7 @@ import { useAuth } from '../composables/useAuth'
 import { useMoney } from '../composables/useMoney'
 import { formatDate, todayIso } from '../lib/dateFormat'
 import {
-  addMonths, categoryName, chartColor, chartDays, downloadEntriesCsv, formatMoney, monthName, moveSpan, periodLabel, spanEnd,
+  addMonths, amountSign, amountTone, categoryName, chartColor, chartDays, downloadEntriesCsv, formatMoney, monthName, moveSpan, periodLabel, spanEnd,
   spanStart, sum, totalsByCategory, weekdayName, type Entry, type Span, type Timeline,
 } from '../lib/money'
 import { scrollMotion } from '../lib/scrollMotion'
@@ -60,6 +60,8 @@ const { logAgain, remove } = useEntryActions()
 const entries = computed(() => (timeline.value?.entries ?? []).filter(entry => !hidden.value.has(entry.id)))
 const spent = computed(() => sum(entries.value.filter(entry => entry.kind === 'EXPENSE').map(entry => entry.amount)))
 const received = computed(() => sum(entries.value.filter(entry => entry.kind === 'INCOME').map(entry => entry.amount)))
+/** What was put aside less what was taken back: neither spent nor received. */
+const saved = computed(() => sum(entries.value.map(entry => entry.kind === 'SAVING' ? entry.amount : entry.kind === 'WITHDRAWAL' ? -entry.amount : 0)))
 /** The days shown so far, for an average that does not count the days to come. */
 const daysSoFar = computed(() => {
   const last = end.value < todayIso() ? end.value : todayIso()
@@ -275,6 +277,7 @@ const select = 'h-9 min-w-0 rounded-md border border-input bg-background px-2 te
         <p v-if="spent" class="m-0 text-sm text-muted-foreground">{{ t('money.dailyAverage', { amount: money(spent / daysSoFar) }) }}</p>
         <p v-else-if="!loading" class="m-0 text-sm text-muted-foreground">{{ t('money.nothingSpent') }}</p>
         <p v-if="received" class="m-0 text-sm font-bold text-primary tabular-nums" data-period-income>+ {{ money(received) }}</p>
+        <p v-if="saved" class="m-0 text-sm text-muted-foreground tabular-nums" data-period-saved>{{ t(saved > 0 ? 'money.savedAmount' : 'money.takenBack', { amount: money(Math.abs(saved)) }) }}</p>
       </div>
       <SpendingBars class="mt-6" :bars="bars" :currency="currency" @select="showDay" />
     </section>
@@ -285,6 +288,8 @@ const select = 'h-9 min-w-0 rounded-md border border-input bg-background px-2 te
         <option value="">{{ t('money.allKinds') }}</option>
         <option value="EXPENSE">{{ t('money.kind.EXPENSE') }}</option>
         <option value="INCOME">{{ t('money.kind.INCOME') }}</option>
+        <option value="SAVING">{{ t('money.kind.SAVING') }}</option>
+        <option value="WITHDRAWAL">{{ t('money.kind.WITHDRAWAL') }}</option>
       </select>
       <select v-model="filter.category" :class="select" :aria-label="t('money.entry.category')" data-filter="category">
         <option value="">{{ t('money.allCategories') }}</option>
@@ -332,8 +337,8 @@ const select = 'h-9 min-w-0 rounded-md border border-input bg-background px-2 te
                   {{ categoryName(entry.categoryId ? categoryById.get(entry.categoryId) : undefined, t) }}<template v-if="entry.payment"> · {{ t(`money.payment.${entry.payment}`) }}</template><template v-if="entry.recurrenceId"> · ↻</template><template v-if="entry.visitId"> · {{ t('money.visit.marker') }}</template><template v-if="entry.note"> · {{ entry.note }}</template>
                 </span>
               </span>
-              <span class="shrink-0 font-bold tabular-nums" :class="entry.kind === 'INCOME' ? 'text-primary' : ''" data-entry-amount>
-                {{ entry.kind === 'INCOME' ? '+' : '−' }} {{ money(entry.amount) }}
+              <span class="shrink-0 font-bold tabular-nums" :class="amountTone(entry.kind)" data-entry-amount>
+                {{ amountSign(entry.kind) }} {{ money(entry.amount) }}
               </span>
             </button>
           </SwipeRow>

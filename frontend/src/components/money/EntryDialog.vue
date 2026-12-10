@@ -7,7 +7,7 @@ import { useNotice } from '../../composables/useNotice'
 import { formatDate, todayIso } from '../../lib/dateFormat'
 import { chooseVisit, receiptNames, type ReceiptReading } from '../../lib/receipt'
 import {
-  amountText, categoryName, chartColor, parseAmount, payments, repeatIntervals,
+  amountText, amountTone, categorized, categoryName, chartColor, moneyKinds, parseAmount, payments, repeatIntervals,
   type Entry, type MoneyKind, type Payee, type Payment, type PlaceVisit, type PlaceVisits, type RepeatInterval,
 } from '../../lib/money'
 import OverlayDialog from '../common/OverlayDialog.vue'
@@ -223,7 +223,7 @@ async function save() {
       amount: amount.value,
       payeeId: knownPayee.value?.id,
       payeeName: knownPayee.value ? undefined : form.payeeName.trim() || undefined,
-      categoryId: form.categoryId,
+      categoryId: categorized(form.kind) ? form.categoryId : undefined,
       payment: form.payment || undefined,
       note: form.note.trim() || undefined,
       repeat: editing.value ? undefined : form.repeat || undefined,
@@ -235,7 +235,7 @@ async function save() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     })
-    notify(t(editing.value ? 'money.entry.saved' : form.kind === 'EXPENSE' ? 'money.entry.loggedExpense' : 'money.entry.loggedIncome'))
+    notify(t(editing.value ? 'money.entry.saved' : `money.entry.${loggedKey[form.kind]}`))
     closeEntry()
     await changed()
   } catch (caught) {
@@ -282,6 +282,14 @@ function tool(what: Opened | undefined, set: boolean) {
 const chip = 'inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-bold transition'
 const chipOn = 'border-foreground bg-foreground text-background'
 const chipOff = 'hover:border-foreground'
+/** Whom the money went to or came from, as the kind of entry asks it. */
+const payeeLabel = computed(() => ({
+  EXPENSE: { label: 'money.entry.payee', hint: 'money.entry.payeeHint' },
+  INCOME: { label: 'money.entry.payer', hint: 'money.entry.payerHint' },
+  SAVING: { label: 'money.entry.payeeSaving', hint: 'money.entry.payeeSavingHint' },
+  WITHDRAWAL: { label: 'money.entry.payeeWithdrawal', hint: 'money.entry.payeeWithdrawalHint' },
+})[form.kind])
+const loggedKey: Record<MoneyKind, string> = { EXPENSE: 'loggedExpense', INCOME: 'loggedIncome', SAVING: 'loggedSaving', WITHDRAWAL: 'loggedWithdrawal' }
 const title = computed(() => t(editing.value ? 'money.entry.editTitle' : 'money.entry.newTitle'))
 </script>
 
@@ -292,7 +300,7 @@ const title = computed(() => t(editing.value ? 'money.entry.editTitle' : 'money.
         <!-- Out or in: what the amount and the categories mean. -->
         <div class="inline-flex rounded-full bg-muted p-0.5 text-xs" role="radiogroup" :aria-label="t('money.entry.kind')">
           <button
-            v-for="kind in (['EXPENSE', 'INCOME'] as const)"
+            v-for="kind in moneyKinds"
             :key="kind"
             type="button"
             role="radio"
@@ -314,7 +322,7 @@ const title = computed(() => t(editing.value ? 'money.entry.editTitle' : 'money.
           inputmode="decimal"
           autocomplete="off"
           class="h-20 w-full border-0 bg-transparent text-center text-6xl font-black tabular-nums shadow-none focus-visible:ring-0"
-          :class="form.kind === 'INCOME' ? 'text-primary' : ''"
+          :class="amountTone(form.kind)"
           placeholder="0"
           data-field="amount"
         />
@@ -322,7 +330,7 @@ const title = computed(() => t(editing.value ? 'money.entry.editTitle' : 'money.
       </label>
 
       <div class="relative grid gap-2">
-        <label for="entry-payee" class="sr-only">{{ t(form.kind === 'EXPENSE' ? 'money.entry.payee' : 'money.entry.payer') }}</label>
+        <label for="entry-payee" class="sr-only">{{ t(payeeLabel.label) }}</label>
         <Input
           id="entry-payee"
           v-model="form.payeeName"
@@ -331,7 +339,7 @@ const title = computed(() => t(editing.value ? 'money.entry.editTitle' : 'money.
           role="combobox"
           :aria-expanded="suggesting && suggestions.length > 0"
           aria-controls="entry-payee-suggestions"
-          :placeholder="t(form.kind === 'EXPENSE' ? 'money.entry.payeeHint' : 'money.entry.payerHint')"
+          :placeholder="t(payeeLabel.hint)"
           class="h-12 text-base"
           data-field="payee"
           @focus="suggesting = true"
@@ -362,7 +370,7 @@ const title = computed(() => t(editing.value ? 'money.entry.editTitle' : 'money.
         <button type="button" :class="tool('payment', Boolean(form.payment))" :aria-label="t('money.entry.payment')" :aria-expanded="opened === 'payment'" data-open="payment" @click="toggle('payment')">
           <PaymentIcon :payment="form.payment" /><span v-if="form.payment">{{ t(`money.payment.${form.payment}`) }}</span>
         </button>
-        <button type="button" :class="tool('category', Boolean(chosenCategory))" :aria-label="t('money.entry.category')" :aria-expanded="opened === 'category'" data-open="category" @click="toggle('category')">
+        <button v-if="categorized(form.kind)" type="button" :class="tool('category', Boolean(chosenCategory))" :aria-label="t('money.entry.category')" :aria-expanded="opened === 'category'" data-open="category" @click="toggle('category')">
           <TagIcon />
           <template v-if="chosenCategory">
             <span class="size-2 shrink-0 rounded-[2px]" :style="{ background: chartColor(chosenCategory.color) }" aria-hidden="true" />{{ categoryName(chosenCategory, t) }}
